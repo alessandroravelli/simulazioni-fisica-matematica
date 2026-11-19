@@ -2525,6 +2525,388 @@ def genera_derivate():
     }
 
 
+# ================================================================== LUCE
+
+AZZURRO_MEZZO = "#3b82f6"
+
+
+def quadratino(px, py, u, v, lato=11, colore=GRIGIO):
+    """Segno di angolo retto in (px, py) tra le direzioni u e v (vettori unitari, coordinate schermo)."""
+    a = (px + lato * u[0], py + lato * u[1])
+    b = (px + lato * (u[0] + v[0]), py + lato * (u[1] + v[1]))
+    c = (px + lato * v[0], py + lato * v[1])
+    return polilinea([a, b, c], colore, 1.5)
+
+
+def raggio_freccia(x1, y1, x2, y2, colore, spessore=2.6, frazione=0.55):
+    """Raggio luminoso da (x1,y1) a (x2,y2) con la punta di freccia a metà."""
+    xm, ym = x1 + (x2 - x1) * frazione, y1 + (y2 - y1) * frazione
+    return linea(x1, y1, xm, ym, colore, spessore, freccia=True) + linea(xm, ym, x2, y2, colore, spessore)
+
+
+def mezzo(x, y, w, h, colore=AZZURRO_MEZZO, opacita=0.13):
+    return rett(x, y, w, h, colore, colore, opacita, 0)
+
+
+def luce_riflessione():
+    w, h = 440, 270
+    ix, iy = 220, 210
+    a = math.radians(40)
+    L = 165
+    s = rett(40, iy, 360, 22, GRIGIO, GRIGIO, 0.25, 0) + linea(40, iy, 400, iy, GRIGIO, 2.5)
+    s += linea(ix, iy, ix, iy - 175, GRIGIO, 1.4, "6 5")
+    s += raggio_freccia(ix - L * math.sin(a), iy - L * math.cos(a), ix, iy, ARANCIO)
+    s += linea(ix, iy, ix + L * math.sin(a), iy - L * math.cos(a), ARANCIO, 2.6, freccia=True)
+    s += arco_angolo(ix, iy, 46, PI / 2, PI / 2 + a, ROSSO) + arco_angolo(ix, iy, 46, PI / 2 - a, PI / 2, BLU)
+    s += testo(ix - 24, iy - 64, "î", ROSSO, 18, math_=True) + testo(ix + 24, iy - 64, "r̂", BLU, 18, math_=True)
+    s += testo(ix - L * math.sin(a) - 6, iy - L * math.cos(a) - 14, "raggio incidente", ARANCIO, 14)
+    s += testo(ix + L * math.sin(a) + 6, iy - L * math.cos(a) - 14, "raggio riflesso", ARANCIO, 14)
+    s += testo(ix, iy - 186, "perpendicolare", GRIGIO, 13)
+    s += testo(395, iy + 13, "specchio", GRIGIO, 13, ancora="end")
+    return svg(w, h, s)
+
+
+def luce_rifrazione():
+    w, h = 460, 330
+    ix, iy = 230, 160
+    n1, n2 = 1.0, 1.5
+    a = math.radians(45)
+    r = math.asin(n1 / n2 * math.sin(a))
+    L = 150
+    s = mezzo(30, iy, 400, 150) + linea(30, iy, 430, iy, GRIGIO, 2)
+    s += linea(ix, iy - 145, ix, iy + 145, GRIGIO, 1.4, "6 5")
+    s += raggio_freccia(ix - L * math.sin(a), iy - L * math.cos(a), ix, iy, ARANCIO)
+    s += linea(ix, iy, ix + L * 0.8 * math.sin(a), iy - L * 0.8 * math.cos(a), ARANCIO, 1.6, freccia=True)
+    s += linea(ix, iy, ix + L * math.sin(r), iy + L * math.cos(r), ARANCIO, 2.6, freccia=True)
+    s += arco_angolo(ix, iy, 46, PI / 2, PI / 2 + a, ROSSO)
+    s += arco_angolo(ix, iy, 52, -PI / 2, -PI / 2 + r, BLU)
+    s += testo(ix - 24, iy - 64, "î", ROSSO, 18, math_=True) + testo(ix + 22, iy + 72, "r̂", BLU, 18, math_=True)
+    s += testo(46, iy - 20, pedice("n", "1"), dim=17, ancora="start", math_=True)
+    s += testo(46, iy + 26, pedice("n", "2") + " &gt; " + pedice("n", "1"), dim=17, ancora="start", math_=True)
+    s += testo(ix - L * math.sin(a) - 4, iy - L * math.cos(a) - 14, "raggio incidente", ARANCIO, 14)
+    s += testo(ix + L * 0.8 * math.sin(a) + 8, iy - L * 0.8 * math.cos(a) - 14, "raggio riflesso", ARANCIO, 14)
+    s += testo(ix + L * math.sin(r) + 8, iy + L * math.cos(r) + 4, "raggio rifratto", ARANCIO, 14, ancora="start")
+    return svg(w, h, s)
+
+
+def luce_snell_huygens():
+    w, h = 520, 360
+    yi = 170
+    A, D = (120.0, yi), (380.0, yi)
+    AD = D[0] - A[0]
+    i = math.radians(50)
+    dvec = (math.sin(i), math.cos(i))                 # direzione dei raggi incidenti (schermo)
+    BD = AD * math.sin(i)
+    B = (D[0] - BD * dvec[0], D[1] - BD * dvec[1])
+    AE = BD / 1.5
+    r = math.asin(AE / AD)
+    E = (A[0] + AE * math.sin(r), A[1] + AE * math.cos(r))
+    s = mezzo(20, yi, 480, 170) + linea(20, yi, 500, yi, GRIGIO, 2)
+    s += testo(30, yi - 16, pedice("n", "1") + ", " + pedice("v", "1"), dim=16, ancora="start", math_=True)
+    s += testo(30, yi + 22, pedice("n", "2") + ", " + pedice("v", "2"), dim=16, ancora="start", math_=True)
+    # raggi incidenti (passano per A e per B → D)
+    for P0, P1 in ((A, None), (B, D)):
+        start = (P0[0] - 120 * dvec[0], P0[1] - 120 * dvec[1])
+        s += raggio_freccia(start[0], start[1], P0[0], P0[1], ARANCIO, 2, 0.6)
+    s += linea(B[0], B[1], D[0], D[1], ROSSO, 3.2)
+    # fronte d'onda incidente AB e fronte rifratto ED
+    s += linea(A[0], A[1], B[0], B[1], VIOLA, 2.6) + linea(E[0], E[1], D[0], D[1], VIOLA, 2.6)
+    # onda secondaria emessa da A
+    s += (f'<path d="M{A[0] + AE:.1f},{A[1]:.1f} A{AE:.1f},{AE:.1f} 0 0 1 {A[0] - AE * 0.2:.1f},{A[1] + AE * 0.98:.1f}" '
+          f'fill="none" stroke="{GRIGIO}" stroke-width="1.5" stroke-dasharray="4 4"/>')
+    s += linea(A[0], A[1], E[0], E[1], BLU, 3.2)
+    # raggi rifratti
+    rv = (math.sin(r), math.cos(r))
+    s += linea(E[0], E[1], E[0] + 70 * rv[0], E[1] + 70 * rv[1], ARANCIO, 2, freccia=True)
+    s += linea(D[0], D[1], D[0] + 110 * rv[0], D[1] + 110 * rv[1], ARANCIO, 2, freccia=True)
+    # angoli: î tra AB e la superficie (in A), r̂ tra ED e la superficie (in D)
+    ang_AB = math.atan2(-(B[1] - A[1]), B[0] - A[0])
+    s += arco_angolo(A[0], A[1], 40, 0, ang_AB, ROSSO)
+    ang_DE = math.atan2(-(E[1] - D[1]), E[0] - D[0]) % (2 * PI)
+    s += arco_angolo(D[0], D[1], 46, PI, ang_DE, BLU)
+    s += testo(A[0] + 52, A[1] - 16, "î", ROSSO, 17, math_=True)
+    s += testo(D[0] - 60, D[1] + 18, "r̂", BLU, 17, math_=True)
+    for P, t, dx, dy in ((A, "A", -14, -10), (B, "B", 16, -8), (D, "D", 14, -12), (E, "E", -12, 16)):
+        s += punto(P[0], P[1], GRIGIO, 4) + testo(P[0] + dx, P[1] + dy, t, dim=16, math_=True)
+    s += testo((B[0] + D[0]) / 2 + 30, (B[1] + D[1]) / 2 - 6, pedice("v", "1") + " Δt", ROSSO, 16, ancora="start", math_=True)
+    s += testo((A[0] + E[0]) / 2 - 10, (A[1] + E[1]) / 2 + 4, pedice("v", "2") + " Δt", BLU, 16, ancora="end", math_=True)
+    return svg(w, h, s)
+
+
+def luce_angolo_limite():
+    w, h = 600, 330
+    yi = 150
+    S = (110, 300)
+    n = 1.33
+    iL = math.asin(1 / n)
+    s = mezzo(20, yi, 560, 170) + linea(20, yi, 580, yi, GRIGIO, 2)
+    s += testo(30, yi - 14, "aria", dim=14, ancora="start") + testo(30, yi + 18, "acqua", dim=14, ancora="start")
+    casi = [(0.0, "î = 0"), (math.radians(30), "î &lt; " + pedice("î", "L")), (iL, "î = " + pedice("î", "L")),
+            (math.radians(62), "î &gt; " + pedice("î", "L"))]
+    for k, (ang, etichetta) in enumerate(casi):
+        px = S[0] + (S[1] - yi) * math.tan(ang)
+        col = [ARANCIO, ARANCIO, ROSSO, VIOLA][k]
+        s += raggio_freccia(S[0], S[1], px, yi, col, 2.2, 0.5)
+        s += linea(px, yi - 40, px, yi + 40, GRIGIO, 1, "4 4")
+        if ang < iL - 1e-6:
+            rr = math.asin(n * math.sin(ang))
+            s += linea(px, yi, px + 95 * math.sin(rr), yi - 95 * math.cos(rr), col, 2.2, freccia=True)
+            s += linea(px, yi, px + 60 * math.sin(ang), yi + 60 * math.cos(ang), col, 1.1, freccia=True)
+        elif abs(ang - iL) < 1e-6:
+            s += linea(px, yi - 2, px + 110, yi - 2, col, 2.2, freccia=True)
+            s += linea(px, yi, px + 70 * math.sin(ang), yi + 70 * math.cos(ang), col, 1.1, freccia=True)
+            s += testo(px + 56, yi - 16, "r̂ = 90°", col, 14, math_=True)
+        else:
+            s += linea(px, yi, px + 120 * math.sin(ang), yi + 120 * math.cos(ang), col, 2.2, freccia=True)
+        s += testo(px, 22 + (k % 2) * 22, etichetta, col, 15, math_=True)
+    s += punto(S[0], S[1], ARANCIO, 6) + testo(S[0] - 12, S[1] + 2, "S", dim=15, ancora="end", math_=True)
+    s += testo(560, yi + 150, "riflessione totale", VIOLA, 13, ancora="end")
+    return svg(w, h, s)
+
+
+def luce_sfasamento():
+    w, h = 470, 340
+    a = math.radians(24.2)
+    xs = 330
+    A = (xs, 80.0)
+    dpx = 160
+    B = (xs, A[1] + dpx)
+    u = (-math.sin(a), math.cos(a))                   # direzione dei fronti d'onda
+    p = (math.cos(a), math.sin(a))                    # direzione di propagazione
+    C = (A[0] + dpx * math.cos(a) * u[0], A[1] + dpx * math.cos(a) * u[1])
+    s = ""
+    # fronti d'onda: quello per A (passa per C), uno più indietro e quello che arriva in B
+    for off, col, sp in ((-75, ARANCIO, 1.6), (0, ARANCIO, 3), (dpx * math.sin(a), ARANCIO, 1.6)):
+        P0 = (A[0] + off * p[0], A[1] + off * p[1]) if off <= 0 else B
+        pts = [(P0[0] + t * u[0], P0[1] + t * u[1]) for t in (0, 230)]
+        s += linea(pts[0][0], pts[0][1], pts[1][0], pts[1][1], col, sp, "7 5" if sp < 2 else None)
+    # raggi
+    for yy in (40, 120, 205, 300):
+        s += raggio_freccia(xs - 200 * p[0], yy - 200 * p[1], xs - 4, yy, "#fbbf24", 1.6, 0.6)
+    # triangolo ABC
+    s += f'<polygon points="{A[0]},{A[1]} {B[0]},{B[1]} {C[0]:.1f},{C[1]:.1f}" fill="{BLU}" fill-opacity="0.15" stroke="none"/>'
+    s += linea(A[0], A[1], C[0], C[1], VIOLA, 2.4) + linea(C[0], C[1], B[0], B[1], ROSSO, 4)
+    s += quadratino(C[0], C[1], (-u[0], -u[1]), p, 11, GRIGIO)
+    # schermo con le due aperture
+    s += linea(xs, 20, xs, A[1] - 7, GRIGIO, 5) + linea(xs, A[1] + 7, xs, B[1] - 7, GRIGIO, 5) + linea(xs, B[1] + 7, xs, 320, GRIGIO, 5)
+    s += linea(xs + 22, A[1], xs + 22, B[1], GRIGIO, 1.4) + linea(xs + 16, A[1], xs + 28, A[1], GRIGIO, 1.4) + linea(xs + 16, B[1], xs + 28, B[1], GRIGIO, 1.4)
+    s += testo(xs + 34, (A[1] + B[1]) / 2, "d", dim=17, ancora="start", math_=True)
+    # angolo α in A tra AB e AC
+    s += arco_angolo(A[0], A[1], 46, 1.5 * PI - a, 1.5 * PI, VERDE, 2.4)
+    s += testo(A[0] - 14, A[1] + 58, "α", VERDE, 18, math_=True)
+    for P, t, dx, dy in ((A, "A", 16, -12), (B, "B", 16, 12), (C, "C", -16, 6)):
+        s += punto(P[0], P[1], GRIGIO if t == "C" else BLU, 4.5) + testo(P[0] + dx, P[1] + dy, t, dim=17, math_=True)
+    mx, my = (C[0] + B[0]) / 2, (C[1] + B[1]) / 2
+    s += testo(mx - 6, my + 22, "CB", ROSSO, 16, math_=True)
+    s += testo(C[0] - 70, C[1] + 92, "fronte d'onda per A", ARANCIO, 13, ancora="end")
+    s += testo(xs, 334, "schermo", GRIGIO, 13)
+    return svg(w, h, s)
+
+
+def luce_young():
+    w, h = 560, 320
+    xf, xs = 70, 510
+    S1, S2 = (xf, 100.0), (xf, 220.0)
+    O = (xf, 160.0)
+    C = (xs, 160.0)
+    Bk = (xs, 280.0)
+    s = linea(xf, 20, xf, S1[1] - 6, GRIGIO, 5) + linea(xf, S1[1] + 6, xf, S2[1] - 6, GRIGIO, 5) + linea(xf, S2[1] + 6, xf, 300, GRIGIO, 5)
+    s += linea(xs, 30, xs, 300, GRIGIO, 5)
+    s += linea(O[0], O[1], C[0], C[1], GRIGIO, 1.3, "6 5") + linea(O[0], O[1], Bk[0], Bk[1], GRIGIO, 1.3, "6 5")
+    s += linea(S1[0], S1[1], Bk[0], Bk[1], BLU, 2.2) + linea(S2[0], S2[1], Bk[0], Bk[1], BLU, 2.2)
+    # M: piede della perpendicolare da S2 su S1B
+    ux, uy = Bk[0] - S1[0], Bk[1] - S1[1]
+    L = math.hypot(ux, uy)
+    ux, uy = ux / L, uy / L
+    t = (S2[0] - S1[0]) * ux + (S2[1] - S1[1]) * uy
+    M = (S1[0] + t * ux, S1[1] + t * uy)
+    s += linea(S1[0], S1[1], M[0], M[1], ROSSO, 4) + linea(S2[0], S2[1], M[0], M[1], GRIGIO, 1.4)
+    ang = math.atan2(-(Bk[1] - O[1]), Bk[0] - O[0])
+    s += arco_angolo(O[0], O[1], 120, ang, 0, VERDE, 2)
+    s += testo(O[0] + 140, O[1] + 18, pedice("α", "k"), VERDE, 16, math_=True)
+    for P, tt, dx, dy in ((S1, "S₁", -18, -6), (S2, "S₂", -18, 8), (O, "O", -16, 2), (C, "C", 16, -4), (Bk, pedice("B", "k"), 18, 6), (M, pedice("M", "k"), 14, -14)):
+        s += punto(P[0], P[1], GRIGIO, 4) + testo(P[0] + dx, P[1] + dy, tt, dim=16, math_=True)
+    s += testo((S1[0] + M[0]) / 2 + 4, (S1[1] + M[1]) / 2 - 14, "kλ", ROSSO, 15, math_=True)
+    s += linea(xs + 22, C[1], xs + 22, Bk[1], GRIGIO, 1.3) + testo(xs + 30, (C[1] + Bk[1]) / 2, pedice("y", "k"), dim=16, ancora="start", math_=True)
+    s += linea(xf - 30, S1[1], xf - 30, S2[1], GRIGIO, 1.3) + testo(xf - 40, O[1], "d", dim=16, ancora="end", math_=True)
+    s += linea(xf, 312, xs, 312, GRIGIO, 1.3) + testo((xf + xs) / 2, 304, "l", dim=16, math_=True)
+    return svg(w, h + 6, s)
+
+
+def luce_young_zoom():
+    w, h = 470, 340
+    a = math.radians(25)
+    xf = 110
+    S1, S2 = (xf, 70.0), (xf, 230.0)
+    O = (xf, 150.0)
+    r = (math.cos(a), math.sin(a))
+    s = linea(xf, 15, xf, S1[1] - 6, GRIGIO, 5) + linea(xf, S1[1] + 6, xf, S2[1] - 6, GRIGIO, 5) + linea(xf, S2[1] + 6, xf, 330, GRIGIO, 5)
+    for P, L in ((S1, 300), (S2, 210)):
+        s += linea(P[0], P[1], P[0] + L * r[0], P[1] + L * r[1], BLU, 2.2, freccia=True)
+    dpx = S2[1] - S1[1]
+    M = (S1[0] + dpx * math.sin(a) * r[0], S1[1] + dpx * math.sin(a) * r[1])
+    s += linea(S2[0], S2[1], M[0], M[1], GRIGIO, 1.6)
+    s += linea(S1[0], S1[1], M[0], M[1], ROSSO, 4.5)
+    s += quadratino(M[0], M[1], (-r[0], -r[1]), ((S2[0] - M[0]) / dpx / math.cos(a), (S2[1] - M[1]) / dpx / math.cos(a)), 10, GRIGIO)
+    ang_SM = math.atan2(-(M[1] - S2[1]), M[0] - S2[0])
+    s += arco_angolo(S2[0], S2[1], 44, ang_SM, PI / 2, VERDE, 2.2)
+    s += testo(S2[0] + 11, S2[1] - 60, pedice("α", "k"), VERDE, 14, math_=True)
+    s += linea(O[0], O[1], O[0] + 200, O[1], GRIGIO, 1.2, "6 5") + linea(O[0], O[1], O[0] + 200 * r[0], O[1] + 200 * r[1], GRIGIO, 1.2, "6 5")
+    s += arco_angolo(O[0], O[1], 150, -a, 0, VERDE, 1.8) + testo(O[0] + 168, O[1] + 34, pedice("α", "k"), VERDE, 16, math_=True)
+    for P, tt, dx, dy in ((S1, "S₁", -18, -2), (S2, "S₂", -18, 2), (O, "O", -16, 0), (M, pedice("M", "k"), 8, -16)):
+        s += punto(P[0], P[1], GRIGIO, 4) + testo(P[0] + dx, P[1] + dy, tt, dim=16, math_=True)
+    s += testo((S1[0] + M[0]) / 2 - 4, (S1[1] + M[1]) / 2 - 14, "kλ", ROSSO, 16, math_=True)
+    s += linea(xf - 40, S1[1], xf - 40, S2[1], GRIGIO, 1.3) + testo(xf - 50, O[1], "d", dim=17, ancora="end", math_=True)
+    s += testo(w - 10, 325, "verso " + pedice("B", "k") + " (molto lontano)", BLU, 13, ancora="end")
+    return svg(w, h, s)
+
+
+def luce_pellicola():
+    w, h = 520, 300
+    y1, y2 = 140, 200
+    s = rett(20, y1, 480, y2 - y1, ROSA, ROSA, 0.18, 0) + linea(20, y1, 500, y1, GRIGIO, 1.5) + linea(20, y2, 500, y2, GRIGIO, 1.5)
+    s += testo(30, y1 - 14, "aria", dim=14, ancora="start") + testo(30, (y1 + y2) / 2, "pellicola, n", dim=14, ancora="start")
+    s += testo(30, y2 + 18, "aria", dim=14, ancora="start")
+    a = math.radians(14)
+    P1 = (210, y1)
+    r = math.asin(math.sin(a) / 1.33)
+    P2 = (P1[0] + (y2 - y1) * math.tan(r), y2)
+    P3 = (P2[0] + (y2 - y1) * math.tan(r), y1)
+    s += raggio_freccia(P1[0] - 120 * math.sin(a), P1[1] - 120 * math.cos(a), P1[0], P1[1], ARANCIO, 2.4)
+    s += linea(P1[0], P1[1], P1[0] + 120 * math.sin(a), P1[1] - 120 * math.cos(a), BLU, 2.4, freccia=True)
+    s += linea(P1[0], P1[1], P2[0], P2[1], ARANCIO, 2) + linea(P2[0], P2[1], P3[0], P3[1], ARANCIO, 2)
+    s += linea(P3[0], P3[1], P3[0] + 120 * math.sin(a), P3[1] - 120 * math.cos(a), VIOLA, 2.4, freccia=True)
+    s += linea(P2[0], P2[1], P2[0] + 50 * math.sin(a), P2[1] + 50 * math.cos(a), ARANCIO, 1.2, freccia=True)
+    s += linea(470, y1, 470, y2, GRIGIO, 1.3) + linea(464, y1, 476, y1, GRIGIO, 1.3) + linea(464, y2, 476, y2, GRIGIO, 1.3)
+    s += testo(480, (y1 + y2) / 2, "h", dim=17, ancora="start", math_=True)
+    s += testo(P1[0] + 120 * math.sin(a) - 4, 10, "1", BLU, 16, grassetto=True)
+    s += testo(P3[0] + 120 * math.sin(a) + 4, 10, "2", VIOLA, 16, grassetto=True)
+    s += testo(290, 34, "1: riflessa su aria → pellicola", BLU, 13, ancora="start")
+    s += testo(304, 52, "sfasata di π", BLU, 13, ancora="start")
+    s += testo(290, 80, "2: riflessa su pellicola → aria", VIOLA, 13, ancora="start")
+    s += testo(304, 98, "nessun salto, ma cammino 2h in più", VIOLA, 13, ancora="start")
+    s += testo(P1[0] - 110 * math.sin(a), P1[1] - 112 * math.cos(a) - 12, "incidente", ARANCIO, 13)
+    return svg(w, h, s)
+
+
+def luce_diffrazione(n_parti):
+    """Fenditura di larghezza w divisa in 2 o 3 parti, raggi all'angolo della prima frangia scura / laterale."""
+    w, h = 560, 390
+    xf = 150
+    top, bot = 60.0, 270.0
+    W = bot - top
+    beta = math.radians(22 if n_parti == 2 else 27)
+    r = (math.cos(beta), math.sin(beta))
+    q = (math.sin(beta), -math.cos(beta))                # perpendicolare ai raggi, verso l'alto a destra
+    s = linea(xf, 15, xf, top, GRIGIO, 6) + linea(xf, bot, xf, 315, GRIGIO, 6)
+    for k in range(1, n_parti):
+        y = top + W * k / n_parti
+        s += linea(xf - 40, y, xf - 4, y, GRIGIO, 1.2, "3 3")
+    for k in range(n_parti):
+        ya, yb = top + W * k / n_parti, top + W * (k + 1) / n_parti
+        s += linea(xf - 46, ya + 3, xf - 46, yb - 3, GRIGIO, 1.3)
+        s += testo(xf - 54, (ya + yb) / 2, f"parte {k + 1}", dim=13, ancora="end")
+    # raggi: per ogni parte due raggi (a, b) che si cancellano con quelli della parte vicina
+    lett = "ab"
+    for k in range(n_parti):
+        for j in range(2):
+            y = top + W * (k + j * 0.5) / n_parti
+            debole = n_parti == 3 and k < 2
+            col = "#f59e0b" if not debole else "#fcd34d"
+            s += linea(xf, y, xf + 280 * r[0], y + 280 * r[1], col, 2.2 if not debole else 1.4, freccia=True)
+            s += testo(xf + 288 * r[0] + 4, y + 288 * r[1] + 4, f"{k + 1}{lett[j]}", col, 13, ancora="start", math_=True)
+    # piano perpendicolare ai raggi passante per il bordo inferiore
+    Bb = (xf, bot)
+    s += linea(Bb[0], Bb[1], Bb[0] + W * 1.05 * math.cos(beta) * q[0] / math.cos(beta) * math.cos(beta), Bb[1] + W * 1.05 * q[1] * math.cos(beta), GRIGIO, 1.4, "5 4")
+    # differenze di cammino: raggio superiore e raggio della seconda parte
+    for k, col, et in ((0, ROSSO, "λ" if n_parti == 2 else "3λ/2"), (1, BLU, "λ/2" if n_parti == 2 else "λ")):
+        y0 = top + W * k / n_parti
+        extra = (bot - y0) * math.sin(beta)
+        s += linea(xf, y0, xf + extra * r[0], y0 + extra * r[1], col, 4.5)
+        s += testo(xf + extra * r[0] / 2 + 6, y0 + extra * r[1] / 2 - 14, et, col, 15, math_=True)
+    s += arco_angolo(xf, bot, 50, -beta, 0, VERDE, 2) + linea(xf, bot, xf + 70, bot, GRIGIO, 1.2, "4 4")
+    s += testo(xf + 66, bot + 14, "β", VERDE, 16, math_=True)
+    s += linea(xf - 100, top, xf - 100, bot, GRIGIO, 1.3) + testo(xf - 108, (top + bot) / 2, "w", dim=17, ancora="end", math_=True)
+    return svg(w, h, s)
+
+
+def luce_reticolo():
+    w, h = 540, 350
+    xf = 140
+    ys = [300, 245, 190, 135, 80]
+    a = math.radians(24)
+    r = (math.cos(a), -math.sin(a))                      # raggi verso l'alto a destra
+    s = ""
+    for k in range(len(ys) - 1):
+        s += linea(xf, ys[k] - 6, xf, ys[k + 1] + 6, GRIGIO, 5)
+    s += linea(xf, ys[0] + 6, xf, 310, GRIGIO, 5) + linea(xf, 15, xf, ys[-1] - 6, GRIGIO, 5)
+    cols = [ROSSO, BLU, VERDE, VIOLA]
+    for k, y in enumerate(ys):
+        s += linea(xf, y, xf + 340 * r[0], y + 340 * r[1], "#f59e0b", 2, freccia=True)
+        s += punto(xf, y, GRIGIO, 3.5) + testo(xf - 14, y, pedice("A", str(k + 1)), dim=15, ancora="end", math_=True)
+        if k < len(ys) - 1:
+            # i raggi vanno verso l'alto a destra: quelli che partono più in basso percorrono di più
+            extra = (y - ys[-1]) * math.sin(a)
+            s += linea(xf, y, xf + extra * r[0], y + extra * r[1], cols[k], 4)
+            s += testo(xf + extra * r[0] / 2 + 4, y + extra * r[1] / 2 - 14, ["4λ", "3λ", "2λ", "λ"][k], cols[k], 14, math_=True)
+    # fronte perpendicolare passante per A5 (il più alto)
+    top = (xf, ys[-1])
+    q = (math.sin(a), math.cos(a))
+    L = (ys[0] - ys[-1]) * math.cos(a)
+    s += linea(top[0], top[1], top[0] + L * q[0], top[1] + L * q[1], GRIGIO, 1.4, "5 4")
+    s += linea(xf - 52, ys[0], xf - 52, ys[1], GRIGIO, 1.3) + testo(xf - 60, (ys[0] + ys[1]) / 2, "d", dim=16, ancora="end", math_=True)
+    s += linea(xf, ys[0], xf + 120, ys[0], GRIGIO, 1.2, "4 4") + arco_angolo(xf, ys[0], 100, 0, a, VERDE, 2)
+    s += testo(xf + 112, ys[0] - 18, "α", VERDE, 16, math_=True)
+    return svg(w, h, s)
+
+
+def luce_angolo_solido():
+    w, h = 380, 260
+    V = (150, 135)
+    R = 110
+    a = math.radians(22)
+    s = f'<circle cx="{V[0]}" cy="{V[1]}" r="{R}" fill="{BLU}" fill-opacity="0.08" stroke="{GRIGIO}" stroke-width="1.6"/>'
+    P1 = (V[0] + R * math.cos(a), V[1] - R * math.sin(a))
+    P2 = (V[0] + R * math.cos(a), V[1] + R * math.sin(a))
+    s += f'<polygon points="{V[0]},{V[1]} {P1[0]:.1f},{P1[1]:.1f} {P2[0]:.1f},{P2[1]:.1f}" fill="#facc15" fill-opacity="0.35" stroke="none"/>'
+    s += linea(V[0], V[1], P1[0] + 90 * math.cos(a), P1[1] - 90 * math.sin(a), ARANCIO, 1.6, "6 4")
+    s += linea(V[0], V[1], P2[0] + 90 * math.cos(a), P2[1] + 90 * math.sin(a), ARANCIO, 1.6, "6 4")
+    s += (f'<path d="M{P1[0]:.1f},{P1[1]:.1f} A{R},{R} 0 0 1 {P2[0]:.1f},{P2[1]:.1f}" fill="none" stroke="{ROSSO}" stroke-width="5"/>')
+    s += punto(V[0], V[1], GRIGIO, 4.5) + testo(V[0] - 14, V[1], "V", dim=16, math_=True)
+    s += testo(V[0] + 48, V[1] + 5, "Ω", ARANCIO, 18, math_=True)
+    s += testo(P1[0] + 26, V[1] + 4, "S", ROSSO, 18, math_=True)
+    s += linea(V[0], V[1], V[0] - R * 0.7, V[1] - R * 0.71, GRIGIO, 1.5) + testo(V[0] - 52, V[1] - 52, "r", dim=17, math_=True)
+    return svg(w, h, s)
+
+
+def genera_luce():
+    f = {
+        "luce-riflessione.svg": luce_riflessione(),
+        "luce-rifrazione.svg": luce_rifrazione(),
+        "luce-snell-huygens.svg": luce_snell_huygens(),
+        "luce-angolo-limite.svg": luce_angolo_limite(),
+        "luce-sfasamento.svg": luce_sfasamento(),
+        "luce-young.svg": luce_young(),
+        "luce-young-dettaglio.svg": luce_young_zoom(),
+        "luce-pellicola.svg": luce_pellicola(),
+        "luce-diffrazione-2-parti.svg": luce_diffrazione(2),
+        "luce-diffrazione-3-parti.svg": luce_diffrazione(3),
+        "luce-reticolo.svg": luce_reticolo(),
+        "luce-angolo-solido.svg": luce_angolo_solido(),
+    }
+
+    def intensita(x):
+        u = PI * 20 * math.sin(x)
+        return 1.0 if abs(u) < 1e-9 else (math.sin(u) / u) ** 2
+
+    f["luce-diffrazione-intensita.svg"] = grafico(
+        intensita, -0.16, 0.16, -0.08, 1.15, solido=(-0.16, 0.16), colore=ROSSO,
+        tick_x=[(-0.1, "−0,10", None), (-0.05, "−0,05", None), (0.05, "0,05", None), (0.1, "0,10", None)],
+        tick_y=[(1, "1"), (0.5, "0,5")], etichetta_x="β", etichetta_y="I / I₀",
+        etichette=[(0.095, 0.85, "w = 20λ", GRIGIO)], larghezza=560, altezza=280)
+    return f
+
+
 def scrivi(cartella, figure):
     os.makedirs(cartella, exist_ok=True)
     for nome, contenuto in figure.items():
@@ -2541,5 +2923,6 @@ if __name__ == "__main__":
     scrivi(DIR_MATE, genera_derivate())
     scrivi(DIR_FIS, genera_onde())
     scrivi(DIR_FIS, genera_suono())
+    scrivi(DIR_FIS, genera_luce())
     scrivi(DIR_FIS, genera_fisica5())
     scrivi(DIR_FIS, genera_fisica5_aggiunte())

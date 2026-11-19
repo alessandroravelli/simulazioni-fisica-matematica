@@ -17,4 +17,4 @@ Gli appunti delle lezioni, divisi per materia. Ogni argomento rimanda agli altri
 - [[Elettromagnetismo e Maxwell]]: induzione, Faraday-Neumann-Lenz, circuito RL, equazioni di Maxwell, onde elettromagnetiche *(5SCI)*.
 - [[Relatività]]: Michelson-Morley, dilatazione dei tempi, contrazione delle lunghezze, Lorentz, Minkowski, $E = mc^2$ *(5SCI)*.
 - [[Crisi della fisica classica]]: corpo nero, quanti, effetto fotoelettrico, effetto Compton *(5SCI)*.
-- [[Onde suono e luce]]: moto armonico, moto ondulatorio, interferenza e il suono *(in corso)*.
+- [[Onde suono e luce]]: moto armonico, moto ondulatorio, interferenza, il suono e la luce: riflessione e rifrazione, Young, diffrazione *(in corso)*.
