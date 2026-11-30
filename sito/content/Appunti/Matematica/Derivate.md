@@ -7,7 +7,7 @@ tags:
   - 5SCI
 ---
 > [!info] Collegamenti
-> La derivata è uno strumento che ritrovi ovunque in fisica: velocità e accelerazione del [[Onde suono e luce#Moto armonico|moto armonico]] (provale nella simulazione [[Moto armonico e onde meccaniche]]) e la legge di Faraday-Neumann in [[Elettromagnetismo e Maxwell]]. Serve anche per risolvere le [[Equazioni differenziali del primo ordine]].
+> La derivata è uno strumento che ritrovi ovunque in fisica: velocità e accelerazione del [[Onde suono e luce#Moto armonico|moto armonico]] (provale nella simulazione [[Moto armonico e onde meccaniche]]) e la legge di Faraday-Neumann in [[Elettromagnetismo e Maxwell]]. Serve anche per risolvere le [[Equazioni differenziali del primo ordine]]. Il passo successivo sono i [[Teoremi sulle funzioni derivabili]] (Fermat, Rolle, Lagrange, De l'Hôpital) e lo studio di massimi, minimi e flessi.
 
 ## Derivate e retta tangente
 

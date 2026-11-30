@@ -2907,6 +2907,281 @@ def genera_luce():
     return f
 
 
+# ================================================================== TEOREMI SULLE FUNZIONI DERIVABILI
+
+
+def bisezione(g, a, b, n=80):
+    """Zero di g in [a, b] (g(a) e g(b) di segno opposto)."""
+    ga = g(a)
+    for _ in range(n):
+        m = (a + b) / 2
+        if (g(m) > 0) == (ga > 0):
+            a, ga = m, g(m)
+        else:
+            b = m
+    return (a + b) / 2
+
+
+def derivata_num(f, x, h=1e-5):
+    return (f(x + h) - f(x - h)) / (2 * h)
+
+
+def freccia_segno(x, y, su, colore=GRIGIO, lato=13):
+    """Freccina obliqua che sale (su=True) o scende, centrata in (x, y)."""
+    if su:
+        return linea(x - lato, y + lato * 0.8, x + lato, y - lato * 0.8, colore, 2, freccia=True)
+    return linea(x - lato, y - lato * 0.8, x + lato, y + lato * 0.8, colore, 2, freccia=True)
+
+
+def coppa(x, y, su=True, colore=GRIGIO, r=9):
+    """Simbolo ∪ (su=True, convessa) o ∩ (concava) disegnato con un arco."""
+    if su:
+        d = f"M{x - r:.1f},{y - r * 0.6:.1f} Q{x:.1f},{y + r * 1.4:.1f} {x + r:.1f},{y - r * 0.6:.1f}"
+    else:
+        d = f"M{x - r:.1f},{y + r * 0.6:.1f} Q{x:.1f},{y - r * 1.4:.1f} {x + r:.1f},{y + r * 0.6:.1f}"
+    return f'<path d="{d}" fill="none" stroke="{colore}" stroke-width="2.4" stroke-linecap="round"/>'
+
+
+def schema_segno(xa, xb, y, punti, segni, sotto=(), nome=None):
+    """Schema del segno: retta da xa a xb all'altezza y, `punti` = [(x, etichetta)],
+    `segni` = [(x, '+' o '−' o '0', colore)], `sotto` = elementi svg già pronti."""
+    s = linea(xa, y, xb, y, GRIGIO, 1.8)
+    for x, et in punti:
+        s += punto(x, y, GRIGIO, 4) + testo(x, y - 18, et, dim=15, math_=True)
+    for x, t, col in segni:
+        s += testo(x, y + 20, t, col, 20 if t != "0" else 17, grassetto=True)
+    if nome:
+        s += testo(xa - 10, y, nome, dim=15, ancora="end", math_=True)
+    return s + "".join(sotto)
+
+
+_teo_estremi = lambda x: (0.3 + 1.5 * math.exp(-((x - 1.0) / 0.9) ** 2) - 1.9 * math.exp(-((x - 3.0) / 0.75) ** 2)
+                          + 3.2 * math.exp(-((x - 5.1) / 0.8) ** 2) - 1.0 * math.exp(-((x - 6.9) / 0.5) ** 2))
+
+
+def teo_estremi():
+    w, h = 620, 330
+    f = _teo_estremi
+    P, s = piano_xy(-1.6, 9.6, -2.4, 3.9, w, h, "y")
+    s += curva_xy(P, f, -1.6, 9.6, ROSSO, n=600)
+    # estremi trovati numericamente dagli zeri di f'
+    df = lambda x: derivata_num(f, x)
+    zeri = [bisezione(df, a, b) for a, b in ((0.5, 1.8), (2.3, 3.6), (4.4, 5.8), (6.3, 7.6))]
+    nomi = [("max locale", ARANCIO, -20), ("min globale", ARANCIO, 22), ("max globale", ARANCIO, -20), ("min locale", ARANCIO, 22)]
+    for x, (t, col, dy) in zip(zeri, nomi):
+        px, py = P(x, f(x))
+        s += punto(px, py, ROSSO, 5) + testo(px, py + dy, t, col, 15, grassetto=True)
+    return svg(w, h, s)
+
+
+def teo_fermat_cubica():
+    w, h = 460, 320
+    P, s = piano_xy(-1.7, 1.9, -3.2, 3.6, w, h, "y")
+    s += curva_xy(P, lambda x: x ** 3, -1.7, 1.9, ARANCIO, -3.2, 3.6)
+    s += curva_xy(P, lambda x: 0, -1.2, 1.2, BLU, n=2, spessore=2)
+    s += cerchietto(*P(0, 0), ROSSO, 11)
+    s += testo(*P(-1.6, 2.7), "f(x) = x³", ARANCIO, 17, ancora="start", math_=True)
+    s += testo(*P(1.9, -1.4), "f ′(0) = 0 ma x = 0", ROSSO, 15, ancora="end")
+    s += testo(*P(1.9, -2.1), "non è né max né min", ROSSO, 15, ancora="end", grassetto=True)
+    s += testo(*P(-1.25, 0.45), "tangente orizzontale", BLU, 13, ancora="start")
+    return svg(w, h, s)
+
+
+_teo_rl = lambda x: 4.2 * x * math.exp(-x / 2.0) - 0.2
+
+
+def teo_rolle():
+    w, h = 560, 330
+    f = _teo_rl
+    a = 0.75
+    b = bisezione(lambda x: f(x) - f(a), 2.1, 7.5)
+    c = bisezione(lambda x: derivata_num(f, x), a + 0.1, b - 0.1)
+    P, s = piano_xy(-0.9, 8.4, -1.3, 3.8, w, h, "y")
+    s += curva_xy(P, f, -0.25, 8.4, ROSSO, -1.3, 3.8)
+    ax, ay = P(a, f(a))
+    bx, by = P(b, f(b))
+    _, y0 = P(0, 0)
+    x0, _ = P(0, 0)
+    s += linea(x0, ay, P(8.2, 0)[0], ay, GRIGIO, 1.4, "5 4")
+    s += linea(ax, ay, ax, y0, GRIGIO, 1.4, "5 4") + linea(bx, by, bx, y0, GRIGIO, 1.4, "5 4")
+    cx, cy = P(c, f(c))
+    s += curva_xy(P, lambda x: f(c), c - 1.3, c + 1.3, VERDE, n=2, spessore=2)
+    s += linea(cx, cy, cx, y0, VERDE, 1.4, "5 4")
+    s += punto(ax, ay, ROSSO, 5) + punto(bx, by, ROSSO, 5) + punto(cx, cy, VERDE, 5.5)
+    s += testo(ax - 6, ay - 16, "f(a)", dim=15, ancora="end", math_=True)
+    s += testo(bx + 8, by - 16, "f(b)", dim=15, ancora="start", math_=True)
+    s += testo(cx, cy - 20, "f ′(c) = 0", VERDE, 15, math_=True)
+    for x, t, col in ((a, "a", GRIGIO), (b, "b", GRIGIO), (c, "c", VERDE)):
+        s += testo(P(x, 0)[0], y0 + 18, t, col, 16, math_=True)
+    return svg(w, h, s)
+
+
+_teo_lg = lambda x: 5.0 * x * math.exp(-x / 1.9) - 0.6
+
+
+def teo_lagrange(tangente):
+    w, h = 620, 340
+    f = _teo_lg
+    a, b = 0.6, 2.45
+    m = (f(b) - f(a)) / (b - a)
+    c = bisezione(lambda x: derivata_num(f, x) - m, a + 0.01, b - 0.01)
+    P, s = piano_xy(-0.6, 7.2, -1.2, 4.4, w, h, "y")
+    s += curva_xy(P, f, 0.0, 7.2, ROSSO, -1.2, 4.4)
+    ax, ay = P(a, f(a))
+    bx, by = P(b, f(b))
+    x0, y0 = P(0, 0)
+    s += linea(x0, ay, ax, ay, GRIGIO, 1.4, "5 4") + linea(x0, by, bx, by, GRIGIO, 1.4, "5 4")
+    s += linea(ax, ay, ax, y0, GRIGIO, 1.4, "5 4") + linea(bx, by, bx, y0, GRIGIO, 1.4, "5 4")
+    s += curva_xy(P, lambda x: f(a) + m * (x - a), -0.3, 3.6, VERDE, n=2, spessore=2.2)
+    if tangente:
+        cx, cy = P(c, f(c))
+        s += curva_xy(P, lambda x: f(c) + m * (x - c), 0.12, 3.4, BLU, n=2, spessore=2.2)
+        s += linea(cx, cy, cx, y0, BLU, 1.4, "5 4") + punto(cx, cy, BLU, 5.5)
+        s += testo(cx, y0 + 18, "c", BLU, 16, math_=True)
+        s += testo(*P(3.45, f(c) + m * (3.45 - c) + 0.25), "tangente in c", BLU, 14, ancora="start")
+        s += testo(*P(3.65, f(a) + m * (3.65 - a) - 0.1), "retta AB", VERDE, 14, ancora="start")
+    else:
+        # cateti b − a e f(b) − f(a)
+        s += linea(ax, ay + 26, bx, ay + 26, ARANCIO, 3)
+        s += testo((ax + bx) / 2, ay + 44, "b − a", ARANCIO, 16, math_=True)
+        xs = P(5.0, 0)[0]
+        s += linea(xs, ay, xs, by, BLU, 3) + linea(xs - 7, ay, xs + 7, ay, BLU, 3) + linea(xs - 7, by, xs + 7, by, BLU, 3)
+        s += linea(bx, by, xs, by, GRIGIO, 1.4, "5 4") + linea(ax, ay, xs, ay, GRIGIO, 1.4, "5 4")
+        s += testo(xs + 12, (ay + by) / 2, "f(b) − f(a)", BLU, 16, ancora="start", math_=True)
+        s += testo(ax - 4, ay - 18, "A", dim=16, ancora="end") + testo(bx + 2, by - 20, "B", dim=16)
+    s += punto(ax, ay, ROSSO, 5) + punto(bx, by, ROSSO, 5)
+    s += testo(x0 - 8, ay, "f(a)", dim=15, ancora="end", math_=True)
+    s += testo(x0 - 8, by, "f(b)", dim=15, ancora="end", math_=True)
+    s += testo(ax, y0 + 18, "a", dim=16, math_=True) + testo(bx, y0 + 18, "b", dim=16, math_=True)
+    return svg(w, h, s)
+
+
+def teo_pendenze():
+    w, h = 660, 262
+    s = ""
+    pannelli = [(VERDE, 1, "f ′(x) &gt; 0", "pendenza positiva", "f cresce"),
+                (ROSSO, -1, "f ′(x) &lt; 0", "pendenza negativa", "f decresce"),
+                (ARANCIO, 0, "f ′(x) = 0", "pendenza nulla", "f né cresce né decresce")]
+    for i, (col, m, t1, t2, t3) in enumerate(pannelli):
+        cx = 110 + i * 220
+        ox, oy = cx - 60, 130
+        s += linea(ox - 20, oy, ox + 140, oy, GRIGIO, 1.8, freccia=True) + linea(ox, oy + 50, ox, oy - 80, GRIGIO, 1.8, freccia=True)
+        if m == 0:
+            s += linea(ox - 10, oy - 30, ox + 125, oy - 30, col, 2.6, freccia=True)
+        else:
+            L = 105 if m > 0 else 72
+            s += linea(ox - 25, oy + 25 * m * 0.7, ox + L, oy - L * m * 0.7, col, 2.6, freccia=True)
+            s += arco_angolo(ox, oy, 26, 0 if m > 0 else -math.atan(0.7), math.atan(0.7) if m > 0 else 0, col)
+        s += testo(cx, 22, t1, col, 16, math_=True)
+        s += testo(cx, 212, t2, dim=14)
+        s += testo(cx, 238, t3, col, 15, grassetto=True)
+    return svg(w, h, s)
+
+
+def teo_quattro_casi():
+    w, h = 680, 210
+    s = ""
+    casi = [("MAX", "+", "−", True, False), ("MIN", "−", "+", False, True),
+            ("NÉ MAX NÉ MIN", "+", "+", True, True), ("NÉ MAX NÉ MIN", "−", "−", False, False)]
+    for i, (nome, s1, s2, su1, su2) in enumerate(casi):
+        cx = 85 + i * 170
+        y = 75
+        c1 = VERDE if s1 == "+" else ROSSO
+        c2 = VERDE if s2 == "+" else ROSSO
+        s += testo(cx, 18, nome, ARANCIO, 15, grassetto=True)
+        s += schema_segno(cx - 62, cx + 62, y, [(cx, "x₀")], [(cx - 36, s1, c1), (cx, "0", GRIGIO), (cx + 36, s2, c2)])
+        s += freccia_segno(cx - 36, y + 62, su1, c1) + freccia_segno(cx + 36, y + 62, su2, c2)
+        s += testo(cx - 36, y + 100, "cresce" if su1 else "decresce", c1, 14)
+        s += testo(cx + 36, y + 120, "cresce" if su2 else "decresce", c2, 14)
+    return svg(w, h, s)
+
+
+def teo_esempio(cubica):
+    w, h = 600, 290
+    if cubica:
+        f, ymin, ymax, nome = (lambda x: x ** 3), -3.2, 3.6, "f(x) = x³"
+        segni, frecce, scritta = ("+", "+"), (True, True), "né max né min"
+    else:
+        f, ymin, ymax, nome = (lambda x: x ** 2), -0.8, 3.6, "f(x) = x²"
+        segni, frecce, scritta = ("−", "+"), (False, True), "minimo"
+    P, s = piano_xy(-1.9, 1.9, ymin, ymax, 300, h, "y")
+    s += curva_xy(P, f, -1.9, 1.9, ROSSO, ymin, ymax)
+    s += punto(*P(0, 0), ROSSO, 5)
+    s += testo(*P(0.2, ymax - 0.3), nome, ROSSO, 17, ancora="start", math_=True)
+    cx, y = 450, 110
+    cols = [VERDE if t == "+" else ROSSO for t in segni]
+    s += schema_segno(cx - 90, cx + 90, y, [(cx, "0")], [(cx - 50, segni[0], cols[0]), (cx, "0", GRIGIO), (cx + 50, segni[1], cols[1])], nome="f ′")
+    s += freccia_segno(cx - 50, y + 62, frecce[0], cols[0]) + freccia_segno(cx + 50, y + 62, frecce[1], cols[1])
+    s += testo(cx, y + 115, "x = 0: " + scritta, ARANCIO, 16, grassetto=True)
+    return svg(w, h, s)
+
+
+def teo_concavita_tre():
+    w, h = 680, 270
+    s = ""
+    pannelli = [(lambda t: 0.85 * t, "f ′ costante", "f ″ = 0"),
+                (lambda t: 0.9 * (math.exp(1.45 * t) - 1) / (math.exp(1.45) - 1), "f ′ cresce", "f ″ &gt; 0"),
+                (lambda t: 0.9 * (1 - math.exp(-3.2 * t)) / (1 - math.exp(-3.2)), "f ′ decresce", "f ″ &lt; 0")]
+    for i, (g, t1, t2) in enumerate(pannelli):
+        ox, oy = 36 + i * 218, 220
+        L = 160
+        s += linea(ox - 12, oy, ox + L + 14, oy, GRIGIO, 1.8, freccia=True) + linea(ox, oy + 12, ox, oy - L - 22, GRIGIO, 1.8, freccia=True)
+        s += testo(ox + L + 20, oy + 15, "x", dim=16, math_=True) + testo(ox - 14, oy - L - 16, "y", dim=16, math_=True)
+        pts = [(ox + L * t / 100, oy - L * g(t / 100)) for t in range(101)]
+        s += polilinea(pts, ARANCIO, 2.6)
+        s += testo(ox + 22, oy - L + 10, t1, ARANCIO, 15, ancora="start", math_=True)
+        s += testo(ox + 22, oy - L + 34, t2, ARANCIO, 15, ancora="start", math_=True)
+    return svg(w, h, s)
+
+
+def teo_segno_f2():
+    w, h = 560, 190
+    y = 70
+    xs = [170, 290, 410]
+    s = schema_segno(80, 500, y, [(x, pedice("x", str(i + 1))) for i, x in enumerate(xs)],
+                     [(115, "+", VERDE), (230, "+", VERDE), (350, "−", ROSSO), (460, "+", VERDE)], nome="f ″")
+    for x, su, col in ((115, True, VERDE), (230, True, VERDE), (350, False, ROSSO), (460, True, VERDE)):
+        s += coppa(x, y + 58, su, col)
+    for x in xs[1:]:
+        s += punto(x, y + 58, ROSSO, 5)
+    s += testo(350, y + 100, "flessi in x₂ e x₃: cambia la concavità", ROSSO, 15, grassetto=True)
+    s += testo(170, y + 100, "in x₁ no", GRIGIO, 14)
+    return svg(w, h, s)
+
+
+def teo_flesso_cubica():
+    w, h = 600, 290
+    P, s = piano_xy(-1.9, 1.9, -3.4, 3.4, 300, h, "y")
+    s += curva_xy(P, lambda x: x ** 3, -1.9, 0, ROSSO, -3.4, 3.4)
+    s += curva_xy(P, lambda x: x ** 3, 0, 1.9, VERDE, -3.4, 3.4)
+    s += punto(*P(0, 0), ARANCIO, 5.5)
+    s += testo(*P(-1.85, 2.9), "f(x) = x³", dim=17, ancora="start", math_=True)
+    s += testo(*P(1.85, -1.3), "convessa", VERDE, 15, ancora="end")
+    s += testo(*P(-1.85, 1.0), "concava", ROSSO, 15, ancora="start")
+    cx, y = 450, 110
+    s += schema_segno(cx - 90, cx + 90, y, [(cx, "0")], [(cx - 50, "−", ROSSO), (cx, "0", GRIGIO), (cx + 50, "+", VERDE)], nome="f ″")
+    s += coppa(cx - 50, y + 58, False, ROSSO) + coppa(cx + 50, y + 58, True, VERDE)
+    s += testo(cx, y + 115, "x = 0: flesso", ARANCIO, 16, grassetto=True)
+    return svg(w, h, s)
+
+
+def genera_teoremi():
+    return {
+        "teoremi-estremi.svg": teo_estremi(),
+        "teoremi-fermat-cubica.svg": teo_fermat_cubica(),
+        "teoremi-rolle.svg": teo_rolle(),
+        "teoremi-lagrange-secante.svg": teo_lagrange(False),
+        "teoremi-lagrange-tangente.svg": teo_lagrange(True),
+        "teoremi-pendenze.svg": teo_pendenze(),
+        "teoremi-segno-derivata.svg": teo_quattro_casi(),
+        "teoremi-esempio-parabola.svg": teo_esempio(False),
+        "teoremi-esempio-cubica.svg": teo_esempio(True),
+        "teoremi-concavita.svg": teo_concavita_tre(),
+        "teoremi-segno-derivata-seconda.svg": teo_segno_f2(),
+        "teoremi-flesso-cubica.svg": teo_flesso_cubica(),
+    }
+
+
 def scrivi(cartella, figure):
     os.makedirs(cartella, exist_ok=True)
     for nome, contenuto in figure.items():
@@ -2921,6 +3196,7 @@ if __name__ == "__main__":
     scrivi(DIR_MATE, genera_equazioni())
     scrivi(DIR_MATE, genera_disequazioni())
     scrivi(DIR_MATE, genera_derivate())
+    scrivi(DIR_MATE, genera_teoremi())
     scrivi(DIR_FIS, genera_onde())
     scrivi(DIR_FIS, genera_suono())
     scrivi(DIR_FIS, genera_luce())

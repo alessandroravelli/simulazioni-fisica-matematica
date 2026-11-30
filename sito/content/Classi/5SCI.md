@@ -5,6 +5,7 @@ title: 5SCI
 
 - [[Calcolo combinatorio, probabilità e distribuzioni]]
 - [[Derivate]]
+- [[Teoremi sulle funzioni derivabili]]
 
 ## Fisica
 
