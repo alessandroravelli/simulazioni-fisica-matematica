@@ -3182,6 +3182,222 @@ def genera_teoremi():
     }
 
 
+# ================================================================== TRIGONOMETRIA
+
+
+def _dir(P, Q):
+    """Angolo (matematico, antiorario, y verso l'alto) della direzione P → Q in pixel."""
+    return math.atan2(-(Q[1] - P[1]), Q[0] - P[0])
+
+
+def angolo_v(P, Q, R, raggio, colore, etichetta=None, dist=None, dim=17, math_=True, doppio=False):
+    """Arco dell'angolo in P tra i lati PQ e PR (quello minore di π), con etichetta sulla bisettrice."""
+    a1, a2 = _dir(P, Q), _dir(P, R)
+    if (a2 - a1) % (2 * PI) > PI:
+        a1, a2 = a2, a1
+    s = arco_angolo(P[0], P[1], raggio, a1, a2, colore)
+    if doppio:
+        s += arco_angolo(P[0], P[1], raggio + 5, a1, a2, colore)
+    if etichetta:
+        m = a1 + ((a2 - a1) % (2 * PI)) / 2
+        d = dist or raggio + 14
+        s += testo(P[0] + d * math.cos(m), P[1] - d * math.sin(m), etichetta, colore, dim, math_=math_)
+    return s
+
+
+def etichetta_lato(P, Q, opposto, t, colore, dist=16, dim=17, math_=True):
+    """Etichetta a metà del lato PQ, dalla parte opposta al punto `opposto`."""
+    mx, my = (P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2
+    nx, ny = -(Q[1] - P[1]), Q[0] - P[0]
+    L = math.hypot(nx, ny)
+    nx, ny = nx / L, ny / L
+    if (opposto[0] - mx) * nx + (opposto[1] - my) * ny > 0:
+        nx, ny = -nx, -ny
+    return testo(mx + dist * nx, my + dist * ny, t, colore, dim, math_=math_)
+
+
+def etichetta_vertice(P, centro, t, colore, dist=18, dim=18):
+    dx, dy = P[0] - centro[0], P[1] - centro[1]
+    L = math.hypot(dx, dy)
+    return testo(P[0] + dist * dx / L, P[1] + dist * dy / L, t, colore, dim)
+
+
+def _versore(P, Q):
+    L = math.hypot(Q[0] - P[0], Q[1] - P[1])
+    return ((Q[0] - P[0]) / L, (Q[1] - P[1]) / L)
+
+
+def sul_cerchio_px(cx, cy, r, gradi):
+    a = math.radians(gradi)
+    return (cx + r * math.cos(a), cy - r * math.sin(a))
+
+
+def cerchio(cx, cy, r, colore=GRIGIO, spessore=2):
+    return f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="none" stroke="{colore}" stroke-width="{spessore}"/>'
+
+
+def triangolo_lati(A, B, C, colore=GRIGIO, spessore=2.4):
+    return polilinea([A, B, C, A], colore, spessore)
+
+
+def trig_canonico():
+    A, B, C = (60, 240), (390, 240), (255, 55)
+    G = ((A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3)
+    s = triangolo_lati(A, B, C)
+    for P, t in ((A, "A"), (B, "B"), (C, "C")):
+        s += etichetta_vertice(P, G, t, ROSSO)
+    s += etichetta_lato(B, C, A, "a", VERDE) + etichetta_lato(C, A, B, "b", VERDE) + etichetta_lato(A, B, C, "c", VERDE)
+    s += angolo_v(A, B, C, 34, BLU, "α", 52) + angolo_v(B, C, A, 34, BLU, "β", 52) + angolo_v(C, A, B, 30, BLU, "γ", 48)
+    return svg(450, 285, s)
+
+
+def trig_rettangolo(c_px=330, b_px=170, lati=("a", "b", "c"), angoli=("β", "γ"), col_lati=(VERDE, VERDE, VERDE),
+                    col_angoli=(BLU, BLU), alfa="α"):
+    A = (70, 40 + b_px)
+    B, C = (A[0] + c_px, A[1]), (A[0], A[1] - b_px)
+    G = ((A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3)
+    s = triangolo_lati(A, B, C)
+    s += quadratino(*A, (1, 0), (0, -1), 14)
+    if alfa:
+        s += testo(A[0] + 28, A[1] - 28, alfa, BLU, 15, math_=True)
+    for P, t in ((A, "A"), (B, "B"), (C, "C")):
+        s += etichetta_vertice(P, G, t, ROSSO)
+    for (P, Q, O), t, col in zip(((B, C, A), (C, A, B), (A, B, C)), lati, col_lati):
+        if t:
+            s += etichetta_lato(P, Q, O, t, col, 20)
+    if angoli[0]:
+        s += angolo_v(B, C, A, 38, col_angoli[0], angoli[0], 62)
+    if angoli[1]:
+        s += angolo_v(C, A, B, 30, col_angoli[1], angoli[1], 50)
+    return svg(A[0] + c_px + 60, A[1] + 45, s)
+
+
+def trig_area(coseno=False):
+    A, B, C = (50, 230), (440, 230), (175, 60)
+    H = (C[0], A[1])
+    G = ((A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3)
+    s = triangolo_lati(A, B, C)
+    s += linea(*C, *H, GRIGIO, 1.6, "6 5") + quadratino(*H, (1, 0), (0, -1), 12)
+    for P, t in ((A, "A"), (B, "B"), (C, "C")):
+        s += etichetta_vertice(P, G, t, ROSSO)
+    s += testo(H[0], H[1] + 20, "H", ROSSO, 18)
+    s += angolo_v(A, B, C, 34, BLU, "α", 52)
+    if coseno:
+        s += etichetta_lato(C, A, B, "b", VERDE, 18) + etichetta_lato(B, C, A, "a", VERDE, 18)
+        s += linea(A[0], A[1] + 40, H[0], H[1] + 40, ARANCIO, 3) + testo((A[0] + H[0]) / 2, A[1] + 58, "b cos α", ARANCIO, 16, math_=True)
+        s += linea(H[0], H[1] + 40, B[0], B[1] + 40, VIOLA, 3) + testo((H[0] + B[0]) / 2, A[1] + 58, "c − b cos α", VIOLA, 16, math_=True)
+        s += testo(C[0] + 10, (C[1] + H[1]) / 2 + 10, "b sin α", TEAL, 16, ancora="start", math_=True)
+        s += angolo_v(B, C, A, 34, BLU, "β", 52) + angolo_v(C, A, B, 26, BLU, "γ", 44)
+        return svg(490, 300, s)
+    s += etichetta_lato(C, A, B, "b", VERDE, 18) + etichetta_lato(B, C, A, "a", VERDE, 18) + etichetta_lato(A, B, C, "c", VERDE, 40)
+    s += angolo_v(B, C, A, 34, BLU, "β", 52) + angolo_v(C, A, B, 26, BLU, "γ", 44)
+    s += testo(C[0] + 12, (C[1] + H[1]) / 2, "h", TEAL, 17, ancora="start", math_=True)
+    return svg(490, 280, s)
+
+
+def trig_corda():
+    cx, cy, r = 200, 165, 130
+    A, B = sul_cerchio_px(cx, cy, r, 180), sul_cerchio_px(cx, cy, r, 72)
+    s = cerchio(cx, cy, r) + linea(*A, *sul_cerchio_px(cx, cy, r, 0), ROSSO, 2.6) + linea(*A, *B, ARANCIO, 2.6)
+    s += punto(cx, cy, GRIGIO, 4) + testo(cx + 4, cy + 18, "O", dim=16)
+    s += testo(A[0] - 16, A[1], "A", ARANCIO, 18) + testo(B[0] + 4, B[1] - 16, "B", ARANCIO, 18)
+    s += testo(cx + 70, cy - 14, "diametro", ROSSO, 15) + testo((A[0] + B[0]) / 2 - 14, (A[1] + B[1]) / 2 - 14, "corda", ARANCIO, 15, ancora="end")
+    return svg(400, 330, s)
+
+
+def trig_angolo_centro():
+    cx, cy, r = 200, 165, 130
+    P, Q, V = sul_cerchio_px(cx, cy, r, 195), sul_cerchio_px(cx, cy, r, 80), sul_cerchio_px(cx, cy, r, -15)
+    O = (cx, cy)
+    s = cerchio(cx, cy, r) + linea(*P, *Q, ROSSO, 2.6)
+    s += linea(*O, *P, GRIGIO, 1.8, "6 5") + linea(*O, *Q, GRIGIO, 1.8, "6 5")
+    s += linea(*V, *P, ARANCIO, 1.8, "6 5") + linea(*V, *Q, ARANCIO, 1.8, "6 5")
+    s += punto(*O, GRIGIO, 4) + testo(cx + 10, cy + 16, "O", dim=15)
+    s += angolo_v(O, P, Q, 24, VIOLA, "2α", 44) + angolo_v(V, P, Q, 40, ARANCIO, "α", 60)
+    s += punto(*V, ARANCIO, 4) + testo(V[0] + 14, V[1] + 6, "V", ARANCIO, 16, ancora="start")
+    s += testo(P[0] - 14, P[1], "A", ROSSO, 17) + testo(Q[0], Q[1] - 16, "B", ROSSO, 17)
+    return svg(400, 330, s)
+
+
+def trig_stesso_arco():
+    cx, cy, r = 200, 165, 130
+    P, Q = sul_cerchio_px(cx, cy, r, 205), sul_cerchio_px(cx, cy, r, 62)
+    s = cerchio(cx, cy, r) + linea(*P, *Q, ROSSO, 2.6)
+    for g in (255, 295, 335):
+        V = sul_cerchio_px(cx, cy, r, g)
+        s += linea(*V, *P, ARANCIO, 1.8) + linea(*V, *Q, ARANCIO, 1.8) + angolo_v(V, P, Q, 26, ARANCIO, "α", 42, 15)
+    for g in (105, 150):
+        V = sul_cerchio_px(cx, cy, r, g)
+        s += linea(*V, *P, BLU, 1.8) + linea(*V, *Q, BLU, 1.8) + angolo_v(V, P, Q, 18, BLU, "β", 34, 15)
+    s += punto(cx, cy, GRIGIO, 4) + testo(cx - 14, cy - 2, "O", dim=15)
+    s += testo(P[0] - 16, P[1], "A", ROSSO, 17) + testo(Q[0] + 12, Q[1] - 10, "B", ROSSO, 17)
+    s += testo(345, 60, "β = π − α", BLU, 18, ancora="start", math_=True)
+    return svg(470, 330, s)
+
+
+def trig_teorema_corda():
+    cx, cy, r = 210, 175, 140
+    O = (cx, cy)
+    A, C, B = sul_cerchio_px(cx, cy, r, 180), sul_cerchio_px(cx, cy, r, 0), sul_cerchio_px(cx, cy, r, 68)
+    D, E = sul_cerchio_px(cx, cy, r, 285), sul_cerchio_px(cx, cy, r, 128)
+    s = cerchio(cx, cy, r) + linea(*A, *C, GRIGIO, 1.8, "6 5")
+    s += linea(*A, *D, BLU, 1.8) + linea(*B, *D, BLU, 1.8) + angolo_v(D, A, B, 28, BLU, "α", 46)
+    s += linea(*A, *E, VERDE, 1.8) + linea(*B, *E, VERDE, 1.8) + angolo_v(E, A, B, 18, VERDE, "β", 34)
+    s += linea(*B, *C, BLU, 2.2) + angolo_v(C, A, B, 30, BLU, "α", 48)
+    s += quadratino(*B, _versore(B, A), _versore(B, C), 12)
+    s += linea(*A, *B, ROSSO, 3)
+    s += punto(*O, GRIGIO, 4) + testo(cx - 70, cy - 14, "r", dim=17, math_=True) + testo(cx + 70, cy - 14, "r", dim=17, math_=True)
+    s += testo(A[0] - 16, A[1], "A", dim=18) + testo(C[0] + 16, C[1], "C", dim=18) + testo(B[0] + 6, B[1] - 16, "B", dim=18)
+    s += testo(D[0], D[1] + 18, "D", BLU, 16) + testo(E[0] - 12, E[1] - 12, "E", VERDE, 16)
+    return svg(430, 345, s)
+
+
+def trig_seni():
+    cx, cy, r = 200, 170, 140
+    A, B, C = sul_cerchio_px(cx, cy, r, 196), sul_cerchio_px(cx, cy, r, 328), sul_cerchio_px(cx, cy, r, 72)
+    G = ((A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3)
+    s = cerchio(cx, cy, r) + triangolo_lati(A, B, C)
+    s += linea(cx, cy, *sul_cerchio_px(cx, cy, r, 342), GRIGIO, 1.6, "6 5") + punto(cx, cy, GRIGIO, 4)
+    s += testo(*sul_cerchio_px(cx, cy, r * 0.4, 356), "r", dim=16, math_=True)
+    for P, t in ((A, "A"), (B, "B"), (C, "C")):
+        s += etichetta_vertice(P, G, t, ROSSO)
+    s += etichetta_lato(B, C, A, "a", VERDE) + etichetta_lato(C, A, B, "b", VERDE) + etichetta_lato(A, B, C, "c", VERDE)
+    s += angolo_v(A, B, C, 32, BLU, "α", 50) + angolo_v(B, C, A, 30, BLU, "β", 48) + angolo_v(C, A, B, 26, BLU, "γ", 44)
+    return svg(400, 340, s)
+
+
+def trig_esercizio_108():
+    cx, cy, r = 210, 185, 140
+    O = (cx, cy)
+    al = math.degrees(math.asin(0.8))
+    B, A, C = sul_cerchio_px(cx, cy, r, 80), sul_cerchio_px(cx, cy, r, 170), sul_cerchio_px(cx, cy, r, 80 - 2 * al)
+    s = cerchio(cx, cy, r) + polilinea([A, B, C, A], ROSSO, 2.6)
+    s += linea(*O, *A, GRIGIO, 1.6, "6 5") + linea(*O, *B, GRIGIO, 1.6, "6 5") + linea(*O, *C, GRIGIO, 1.6, "6 5")
+    s += quadratino(*O, _versore(O, A), _versore(O, B), 12)
+    s += angolo_v(O, B, C, 22, VIOLA, "2α", 42) + angolo_v(A, B, C, 40, BLU, "α", 58) + angolo_v(C, A, B, 40, ARANCIO, "π/4", 64, 15)
+    s += etichetta_lato(A, B, C, "r√2", ROSSO, 20, 16) + etichetta_lato(B, C, A, "8/5 r", ROSSO, 26, 16)
+    s += punto(*O, GRIGIO, 4) + testo(cx - 26, cy - 24, "O", dim=15)
+    s += testo(A[0] - 16, A[1], "A", dim=18) + testo(B[0], B[1] - 16, "B", dim=18) + testo(C[0] + 16, C[1] + 4, "C", dim=18)
+    return svg(430, 345, s)
+
+
+def genera_trigonometria():
+    return {
+        "trig-triangolo-canonico.svg": trig_canonico(),
+        "trig-rettangolo.svg": trig_rettangolo(),
+        "trig-esempio-ipotenusa-5.svg": trig_rettangolo(320, 240, ("5", "3", "c = ?"), ("β", "γ"), (VERDE, VERDE, ROSSO)),
+        "trig-esempio-pi6.svg": trig_rettangolo(330, 190, ("a = ?", "b = ?", "c = √3"), ("π/6", None), (ROSSO, ROSSO, VERDE)),
+        "trig-area.svg": trig_area(False),
+        "trig-coseno.svg": trig_area(True),
+        "trig-corda.svg": trig_corda(),
+        "trig-angolo-centro.svg": trig_angolo_centro(),
+        "trig-stesso-arco.svg": trig_stesso_arco(),
+        "trig-teorema-corda.svg": trig_teorema_corda(),
+        "trig-teorema-seni.svg": trig_seni(),
+        "trig-esercizio-corde.svg": trig_esercizio_108(),
+    }
+
+
 def scrivi(cartella, figure):
     os.makedirs(cartella, exist_ok=True)
     for nome, contenuto in figure.items():
@@ -3197,6 +3413,7 @@ if __name__ == "__main__":
     scrivi(DIR_MATE, genera_disequazioni())
     scrivi(DIR_MATE, genera_derivate())
     scrivi(DIR_MATE, genera_teoremi())
+    scrivi(DIR_MATE, genera_trigonometria())
     scrivi(DIR_FIS, genera_onde())
     scrivi(DIR_FIS, genera_suono())
     scrivi(DIR_FIS, genera_luce())

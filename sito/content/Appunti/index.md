@@ -11,6 +11,7 @@ Gli appunti delle lezioni, divisi per materia. Ogni argomento rimanda agli altri
 - [[Goniometria]]: funzioni goniometriche, archi associati, formule di addizione, duplicazione e bisezione, funzioni lineari in seno e coseno.
 - [[Equazioni goniometriche]]: equazioni elementari in seno, coseno e tangente, con argomento diverso da $x$, di secondo grado, lineari e omogenee.
 - [[Disequazioni goniometriche]]: metodo grafico e circonferenza goniometrica, sostituzione, secondo grado, fratte e prodotto, lineari e di secondo grado in seno e coseno.
+- [[Trigonometria]]: teoremi sui triangoli rettangoli, area di un triangolo, teorema della corda, teorema dei seni e del coseno.
 
 ## Fisica
 

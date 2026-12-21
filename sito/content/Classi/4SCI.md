@@ -6,6 +6,7 @@ title: 4SCI
 - [[Goniometria]]
 - [[Equazioni goniometriche]]
 - [[Disequazioni goniometriche]]
+- [[Trigonometria]]
 
 ## Fisica
 
