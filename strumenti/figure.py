@@ -2907,6 +2907,295 @@ def genera_luce():
     return f
 
 
+# ================================================================== I COLORI (dispersione, arcobaleno, sintesi)
+
+SPETTRO = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#38bdf8", "#3b82f6", "#8b5cf6"]   # dal rosso al violetto
+
+
+def poligono(punti, riemp, opacita=1.0, bordo="none", spessore=0):
+    p = " ".join(f"{x:.1f},{y:.1f}" for x, y in punti)
+    return (f'<polygon points="{p}" fill="{riemp}" fill-opacity="{opacita}" stroke="{bordo}" '
+            f'stroke-width="{spessore}" stroke-linejoin="round"/>')
+
+
+def raggio_bianco(*punti):
+    """Luce bianca: linea bianca con contorno grigio, leggibile su entrambi i temi."""
+    d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in punti)
+    return (f'<path d="{d}" fill="none" stroke="{GRIGIO}" stroke-width="6.5" stroke-linejoin="round"/>'
+            f'<path d="{d}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>')
+
+
+def rifrangi(d, nrm, n1, n2):
+    """Direzione rifratta (legge di Snell in forma vettoriale); d e nrm sono versori."""
+    c = -(d[0] * nrm[0] + d[1] * nrm[1])
+    if c < 0:
+        nrm, c = (-nrm[0], -nrm[1]), -c
+    k = n1 / n2
+    t = 1 - k * k * (1 - c * c)
+    return (k * d[0] + (k * c - math.sqrt(t)) * nrm[0], k * d[1] + (k * c - math.sqrt(t)) * nrm[1])
+
+
+def prisma_traccia(V, I, d, n):
+    """Raggio che entra in I dalla faccia sinistra del prisma V = (alto, sinistra, destra):
+    restituisce il punto di uscita sulla faccia destra e la direzione di uscita."""
+    def normale(P, Q):
+        x, y = Q[1] - P[1], P[0] - Q[0]
+        m = math.hypot(x, y)
+        return (x / m, y / m)
+    d1 = rifrangi(d, normale(V[0], V[1]), 1, n)
+    A, B = V[0], V[2]
+    ex, ey = B[0] - A[0], B[1] - A[1]
+    t = ((A[0] - I[0]) * ey - (A[1] - I[1]) * ex) / (d1[0] * ey - d1[1] * ex)
+    return (I[0] + t * d1[0], I[1] + t * d1[1]), rifrangi(d1, normale(A, B), n, 1)
+
+
+def colori_prisma():
+    w, h = 580, 320
+    V = [(250, 40), (130, 248), (370, 248)]
+    I = (194, 137)
+    a = math.radians(-24)
+    d = (math.cos(a), math.sin(a))
+    s = poligono(V, AZZURRO_MEZZO, 0.14, GRIGIO, 2)
+    uscite = [prisma_traccia(V, I, d, 1.44 + 0.028 * k) for k in range(7)]
+    L = 215
+    fine = [(p[0] + L * u[0], p[1] + L * u[1]) for p, u in uscite]
+    for k in range(7):
+        s += linea(*I, *uscite[k][0], SPETTRO[k], 2.4) + linea(*uscite[k][0], *fine[k], SPETTRO[k], 4)
+    s += raggio_bianco((I[0] - 180 * d[0], I[1] - 180 * d[1]), I)
+    # perpendicolari alle due facce
+    nx, ny = math.cos(PI / 6), math.sin(PI / 6)
+    s += linea(I[0] - 62 * nx, I[1] - 62 * ny, I[0] + 48 * nx, I[1] + 48 * ny, GRIGIO, 1.4, "5 4")
+    U = uscite[3][0]
+    s += linea(U[0] - 48 * nx, U[1] + 48 * ny, U[0] + 70 * nx, U[1] - 70 * ny, GRIGIO, 1.4, "5 4")
+    s += testo(66, 232, "luce bianca", dim=15) + testo(118, 84, "prima", dim=14) + testo(118, 101, "rifrazione", dim=14)
+    s += testo(376, 62, "seconda", dim=14) + testo(376, 79, "rifrazione", dim=14)
+    s += testo(fine[0][0] + 10, fine[0][1] - 6, "rosso", SPETTRO[0], 15, "start", grassetto=True)
+    s += testo(fine[6][0] + 10, fine[6][1] + 8, "violetto", SPETTRO[6], 15, "start", grassetto=True)
+    s += testo(250, 282, "il violetto è deviato più del rosso", dim=15)
+    return svg(w, h, s)
+
+
+def lente(cx, cy, ry, rx=13):
+    return (f'<path d="M{cx},{cy - ry} Q{cx + 2 * rx},{cy} {cx},{cy + ry} Q{cx - 2 * rx},{cy} {cx},{cy - ry} Z" '
+            f'fill="{AZZURRO_MEZZO}" fill-opacity="0.22" stroke="{GRIGIO}" stroke-width="1.8"/>')
+
+
+def ventaglio(x0, y0a, y0b, xl, yla, ylb, xs, ys, vivi=range(7)):
+    """Sette fasce colorate da x0 alla lente (xl) e poi concentrate in (xs, ys)."""
+    s = ""
+    for k in vivi:
+        f = lambda a, b, j: a + (b - a) * j / 7
+        A, B = (x0, f(y0a, y0b, k)), (x0, f(y0a, y0b, k + 1))
+        C, D = (xl, f(yla, ylb, k)), (xl, f(yla, ylb, k + 1))
+        s += poligono([A, C, (xs, ys), D, B], SPETTRO[k], 0.85)
+    return s
+
+
+def colori_ricomposizione():
+    w, h = 580, 250
+    V = [(170, 45), (80, 200), (260, 200)]
+    s = poligono(V, AZZURRO_MEZZO, 0.14, GRIGIO, 2)
+    s += poligono([(130, 120), (212, 112), (212, 124)], "#facc15", 0.35)
+    s += ventaglio(212, 112, 124, 390, 62, 178, 520, 120)
+    s += lente(390, 120, 74)
+    s += raggio_bianco((20, 156), (130, 120))
+    s += linea(524, 60, 524, 180, GRIGIO, 6)
+    s += f'<circle cx="518" cy="120" r="8" fill="#ffffff" stroke="{GRIGIO}" stroke-width="2"/>'
+    s += testo(58, 118, "luce bianca", dim=15) + testo(170, 222, "prisma", dim=15) + testo(390, 214, "lente", dim=15)
+    s += testo(524, 200, "schermo", dim=15) + testo(505, 40, "di nuovo bianco", dim=15, grassetto=True)
+    return svg(w, h, s)
+
+
+def colori_blocco():
+    w, h = 580, 245
+    s = ""
+    for dx, vivi, titolo, colore, esito, yo in (
+            (0, range(1, 7), "blocco il rosso", "#38bdf8", "tende al blu", 78),
+            (300, range(0, 4), "blocco il blu-violetto", "#f97316", "tende al rosso", 152)):
+        s += ventaglio(dx + 20, 105, 125, dx + 130, 62, 168, dx + 235, 115, vivi)
+        # i colori bloccati si fermano all'ostacolo
+        for k in range(7):
+            if k in vivi:
+                continue
+            f = lambda a, b, j: a + (b - a) * j / 7
+            t = 0.55
+            A, B = (dx + 20, f(105, 125, k)), (dx + 20, f(105, 125, k + 1))
+            C, D = (dx + 130, f(62, 168, k)), (dx + 130, f(62, 168, k + 1))
+            m = lambda P, Q: (P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1]))
+            s += poligono([A, m(A, C), m(B, D), B], SPETTRO[k], 0.85)
+        s += lente(dx + 130, 115, 66)
+        s += linea(dx + 81, *((68, dx + 81, 89) if yo < 100 else (123, dx + 81, 158)), GRIGIO, 6)
+        s += linea(dx + 239, 62, dx + 239, 168, GRIGIO, 6)
+        s += f'<circle cx="{dx + 233}" cy="115" r="8" fill="{colore}" stroke="{GRIGIO}" stroke-width="2"/>'
+        s += testo(dx + 130, 26, titolo, dim=15) + testo(dx + 200, 208, esito, colore, 15, grassetto=True)
+    return svg(w, h, s)
+
+
+def colori_spettro():
+    w, h = 640, 205
+    x0, x1 = 60, 580
+    X = lambda lam: x0 + (750 - lam) / (750 - 380) * (x1 - x0)
+    fermate = [(750, "#7f1d1d"), (700, "#c81e1e"), (640, "#ef2b1d"), (605, "#f97316"), (580, "#fde047"), (550, "#84cc16"),
+               (520, "#22c55e"), (490, "#22d3ee"), (465, "#2563eb"), (435, "#4f46e5"), (405, "#7c3aed"), (380, "#4c1d95")]
+    s = '<defs><linearGradient id="sv">' + "".join(
+        f'<stop offset="{(750 - l) / 370:.3f}" stop-color="{c}"/>' for l, c in fermate) + "</linearGradient></defs>"
+    s += rett(x0, 62, x1 - x0, 46, GRIGIO, "url(#sv)", 1, 1.5)
+    for l, nome in ((685, "rosso"), (606, "arancio"), (578, "giallo"), (530, "verde"), (482, "azzurro"), (445, "indaco"), (402, "violetto")):
+        alto = nome in ("giallo", "indaco")
+        s += testo(X(l), 24 if alto else 46, nome, dim=14)
+        if alto:
+            s += linea(X(l), 33, X(l), 59, GRIGIO, 1.2)
+    for l in (750, 700, 650, 600, 550, 500, 450, 400):
+        s += linea(X(l), 108, X(l), 115, GRIGIO, 1.6) + testo(X(l), 126, str(l), dim=14)
+    s += testo(320, 148, "lunghezza d'onda nel vuoto (nm)", dim=14)
+    s += testo(30, 85, "IR", dim=15, grassetto=True) + testo(610, 85, "UV", dim=15, grassetto=True)
+    s += linea(x0, 172, x1, 172, ARANCIO, 2, freccia=True)
+    s += testo(320, 190, "frequenza crescente: da 4,0 · 10¹⁴ Hz a 7,9 · 10¹⁴ Hz", ARANCIO, 14)
+    return svg(w, h, s)
+
+
+def goccia_traccia(R, d, b, n):
+    """Raggio che entra in una goccia (centro nell'origine) con parametro d'impatto b, si riflette una volta
+    all'interno ed esce: restituisce i tre punti sulla circonferenza e la direzione di uscita."""
+    perp = (d[1], -d[0])                                   # verso l'alto rispetto al raggio
+    e = math.sqrt(R * R - b * b)
+    P1 = (perp[0] * b - d[0] * e, perp[1] * b - d[1] * e)
+    def corda(P, v):
+        t = -2 * (P[0] * v[0] + P[1] * v[1])
+        return (P[0] + t * v[0], P[1] + t * v[1])
+    u = rifrangi(d, (P1[0] / R, P1[1] / R), 1, n)
+    P2 = corda(P1, u)
+    nn = (P2[0] / R, P2[1] / R)
+    c = u[0] * nn[0] + u[1] * nn[1]
+    v = (u[0] - 2 * c * nn[0], u[1] - 2 * c * nn[1])
+    P3 = corda(P2, v)
+    return P1, P2, P3, rifrangi(v, (P3[0] / R, P3[1] / R), n, 1)
+
+
+def colori_arcobaleno():
+    w, h = 700, 420
+    R, E = 30, (70, 356)                                   # raggio delle gocce, occhio
+    a = math.radians(20)
+    d = (math.cos(a), math.sin(a))                         # raggi solari, verso il basso a destra
+    tr = {"r": goccia_traccia(R, d, 0.86 * R, 1.331), "v": goccia_traccia(R, d, 0.86 * R, 1.46)}
+    ros, vio = ROSSO, VIOLA
+    s = ""
+    for chiave, dist in (("r", 500), ("v", 455)):
+        P1, P2, P3, u = tr[chiave]
+        C = (E[0] - dist * u[0] - P3[0], E[1] - dist * u[1] - P3[1])
+        s += f'<circle cx="{C[0]:.1f}" cy="{C[1]:.1f}" r="{R}" fill="{AZZURRO_MEZZO}" fill-opacity="0.18" stroke="{BLU}" stroke-width="1.8"/>'
+        for k, col in (("r", ros), ("v", vio)):
+            Q1, Q2, Q3, v = tr[k]
+            Q1, Q2, Q3 = [(C[0] + q[0], C[1] + q[1]) for q in (Q1, Q2, Q3)]
+            s += linea(*Q1, *Q2, col, 2) + linea(*Q2, *Q3, col, 2)
+            L = dist - 12 if k == chiave else 190
+            s += raggio_freccia(*Q3, Q3[0] + L * v[0], Q3[1] + L * v[1], col, 2.8 if k == chiave else 1.6, 0.6)
+        A = (C[0] + P1[0], C[1] + P1[1])
+        s += raggio_bianco((A[0] - 170 * d[0], A[1] - 170 * d[1]), A)
+        if chiave == "r":
+            s += testo(A[0] + 8, A[1] - 18, "1ª rifrazione", dim=14, ancora="start")
+            s += testo(C[0] + R + 10, C[1] + 4, "riflessione", dim=14, ancora="start")
+            s += testo(C[0] + 22, C[1] + R + 13, "2ª rifrazione", dim=14, ancora="start")
+            s += testo(A[0] - 178 * d[0], A[1] - 178 * d[1], "luce solare", dim=15, ancora="end")
+        else:
+            s += testo(C[0] + R + 10, C[1] + 6, "goccia più bassa", dim=14, ancora="start")
+    s += percorso(f"M{E[0] - 30},{E[1]} Q{E[0] - 12},{E[1] - 20} {E[0] + 6},{E[1]} Q{E[0] - 12},{E[1] + 16} {E[0] - 30},{E[1]} Z", GRIGIO, 2)
+    s += punto(E[0] - 8, E[1] - 1, GRIGIO, 5)
+    s += testo(E[0] - 12, E[1] + 32, "osservatore", dim=15)
+    s += testo(400, 404, "il rosso arriva dalle gocce più alte, il violetto da quelle più basse", dim=14)
+    return svg(w, h, s)
+
+
+def tre_cerchi(cx, cy, r, dist, singoli, coppie, centro, pre):
+    """Tre cerchi sovrapposti (sopra-sinistra, sopra-destra, sotto) con i colori delle intersezioni."""
+    C = [(cx + dist * math.cos(t), cy - dist * math.sin(t)) for t in (math.radians(150), math.radians(30), math.radians(270))]
+    cer = lambda k, col, clip="": f'<circle cx="{C[k][0]:.1f}" cy="{C[k][1]:.1f}" r="{r}" fill="{col}"{clip}/>'
+    s = "<defs>" + "".join(f'<clipPath id="{pre}{k}">{cer(k, "#000")}</clipPath>' for k in range(3)) + "</defs>"
+    s += "".join(cer(k, singoli[k]) for k in range(3))
+    for (i, j), col in coppie.items():
+        s += cer(j, col, f' clip-path="url(#{pre}{i})"')
+    s += f'<g clip-path="url(#{pre}0)">{cer(2, centro, f""" clip-path="url(#{pre}1)" """)}</g>'
+    return s
+
+
+def colori_additiva():
+    s = f'<rect x="10" y="10" width="440" height="330" rx="14" fill="#0b1020" stroke="{GRIGIO}" stroke-width="1.5"/>'
+    s += tre_cerchi(230, 184, 92, 60, ("#f52222", "#16b53a", "#2233ee"),
+                    {(0, 1): "#ffe81f", (0, 2): "#f02bd0", (1, 2): "#22d3ee"}, "#ffffff", "ad")
+    for x, y, t, c in ((142, 146, "rosso", "#fff"), (318, 146, "verde", "#fff"), (230, 292, "blu", "#fff"),
+                       (230, 124, "giallo", "#111827"), (171, 219, "magenta", "#111827"), (289, 219, "ciano", "#111827"),
+                       (230, 184, "bianco", "#111827")):
+        s += testo(x, y, t, c, 13 if y == 219 else 15, grassetto=True)
+    return svg(460, 350, s)
+
+
+def colori_sottrattiva():
+    s = f'<rect x="10" y="10" width="440" height="330" rx="14" fill="#ffffff" stroke="{GRIGIO}" stroke-width="1.5"/>'
+    s += tre_cerchi(230, 184, 92, 60, ("#ec1fa0", "#1fb5ea", "#ffe51f"),
+                    {(0, 1): "#2b2f9e", (0, 2): "#e5261f", (1, 2): "#159a3c"}, "#111111", "so")
+    for x, y, t, c in ((142, 146, "magenta", "#111827"), (318, 146, "ciano", "#111827"), (230, 292, "giallo", "#111827"),
+                       (230, 124, "blu", "#fff"), (171, 219, "rosso", "#fff"), (289, 219, "verde", "#fff"),
+                       (230, 184, "nero", "#fff")):
+        s += testo(x, y, t, c, 13 if y == 219 else 15, grassetto=True)
+    return svg(460, 350, s)
+
+
+def colori_pigmento():
+    w, h = 560, 260
+    y0 = 200
+    s = rett(130, y0, 300, 24, GRIGIO, "#ec1fa0", 1, 1.2) + testo(280, y0 + 42, "pigmento magenta", "#ec1fa0", 15, grassetto=True)
+    a = math.radians(42)
+    c, n = math.cos(a), math.sin(a)
+    for k, col in enumerate((ROSSO, VERDE, BLU)):
+        x = 250 + 30 * k
+        s += raggio_freccia(x - 200 * c, y0 - 200 * n, x, y0, col, 3)
+        if col != VERDE:
+            s += linea(x, y0, x + 190 * c, y0 - 190 * n, col, 3, freccia=True)
+        else:
+            s += linea(x - 6, y0 + 6, x + 6, y0 + 18, "#ffffff", 3) + linea(x - 6, y0 + 18, x + 6, y0 + 6, "#ffffff", 3)
+    s += testo(170, 34, "luce bianca", dim=15) + testo(170, 52, "= rosso + verde + blu", dim=14)
+    s += testo(452, 34, "tornano indietro", dim=15) + testo(452, 52, "rosso + blu = magenta", dim=14)
+    s += testo(440, y0 + 12, "il verde è assorbito", VERDE, 14, "start")
+    return svg(w, h, s)
+
+
+def colori_cielo():
+    w, h = 600, 300
+    cx, cy, rt, ra = 300, 560, 380, 440                    # Terra e atmosfera (spessore molto esagerato)
+    O = (cx, cy - rt)
+    s = f'<circle cx="{cx}" cy="{cy}" r="{ra}" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5 4"/>'
+    s += f'<circle cx="{cx}" cy="{cy}" r="{rt}" fill="#475569" stroke="{GRIGIO}" stroke-width="2"/>'
+    xin = cx - math.sqrt(ra ** 2 - rt ** 2)                # ingresso del raggio radente nell'atmosfera
+    ya = cy - ra
+    s += raggio_bianco((cx, 52), (cx, ya)) + linea(cx, ya, *O, "#facc15", 5)
+    s += raggio_bianco((44, O[1]), (xin, O[1]))
+    for k, col in enumerate(("#facc15", "#f59e0b", "#f97316", "#ef4444")):
+        L = (cx - xin) / 4
+        s += linea(xin + k * L, O[1], xin + (k + 1) * L, O[1], col, 5)
+    for x, y in ((cx, 34), (28, O[1])):
+        s += f'<circle cx="{x}" cy="{y}" r="17" fill="#facc15" stroke="{ARANCIO}" stroke-width="2"/>'
+    s += punto(*O, "#fff", 5)
+    s += testo(cx + 26, 34, "Sole a mezzogiorno", dim=15, ancora="start") + testo(12, O[1] - 32, "Sole al tramonto", dim=15, ancora="start")
+    s += testo(cx + 14, (ya + O[1]) / 2, "cammino breve", dim=14, ancora="start")
+    s += testo((xin + cx) / 2 + 4, O[1] - 16, "cammino lungo", dim=14) + testo(cx, O[1] + 24, "osservatore", "#fff", 14)
+    s += testo(cx, 262, "Terra", "#fff", 16) + testo(548, 160, "atmosfera", "#38bdf8", 14)
+    return svg(w, h, s)
+
+
+def genera_colori():
+    return {
+        "colori-prisma.svg": colori_prisma(),
+        "colori-ricomposizione.svg": colori_ricomposizione(),
+        "colori-blocco.svg": colori_blocco(),
+        "colori-spettro.svg": colori_spettro(),
+        "colori-arcobaleno.svg": colori_arcobaleno(),
+        "colori-cielo.svg": colori_cielo(),
+        "colori-additiva.svg": colori_additiva(),
+        "colori-pigmento.svg": colori_pigmento(),
+        "colori-sottrattiva.svg": colori_sottrattiva(),
+    }
+
+
 # ================================================================== TEOREMI SULLE FUNZIONI DERIVABILI
 
 
@@ -3417,5 +3706,6 @@ if __name__ == "__main__":
     scrivi(DIR_FIS, genera_onde())
     scrivi(DIR_FIS, genera_suono())
     scrivi(DIR_FIS, genera_luce())
+    scrivi(DIR_FIS, genera_colori())
     scrivi(DIR_FIS, genera_fisica5())
     scrivi(DIR_FIS, genera_fisica5_aggiunte())

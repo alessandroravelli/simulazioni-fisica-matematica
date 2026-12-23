@@ -1,6 +1,6 @@
 ---
 title: Onde suono e luce
-description: Moto armonico, moto ondulatorio, interferenza, il suono (velocità, eco, caratteristiche, note musicali, decibel, battimenti, effetto Doppler) e la luce (riflessione, rifrazione, angolo limite, Young, pellicole sottili, diffrazione).
+description: Moto armonico, moto ondulatorio, interferenza, il suono (velocità, eco, caratteristiche, note musicali, decibel, battimenti, effetto Doppler) e la luce (riflessione, rifrazione, angolo limite, Young, pellicole sottili, diffrazione, colori).
 tags:
   - fisica
   - onde
@@ -536,7 +536,7 @@ Quando un aereo supera la velocità del suono, l'onda d'urto arriva fino a terra
 
 ## La luce
 
-Di che colore è una bolla di sapone illuminata dal Sole? La sua superficie mostra tanti colori che cambiano di continuo. I colori non sono una proprietà degli oggetti, ma nascono dall'interazione tra la luce e la materia: la luce solare è una miscela di onde elettromagnetiche armoniche con lunghezze d'onda comprese tra circa $380\ \text{nm}$ e $750\ \text{nm}$, che il sistema occhio-cervello percepisce come colori diversi. Un oggetto ci appare colorato perché **assorbe** alcune lunghezze d'onda e **diffonde** le altre. Nelle bolle di sapone i colori nascono invece da un fenomeno tipico delle onde, l'**interferenza** tra la luce riflessa dalle due superfici della pellicola: lo vediamo in [[#Interferenza per doppia riflessione]].
+Di che colore è una bolla di sapone illuminata dal Sole? La sua superficie mostra tanti colori che cambiano di continuo. I colori non sono una proprietà degli oggetti, ma nascono dall'interazione tra la luce e la materia: la luce solare è una miscela di onde elettromagnetiche armoniche con lunghezze d'onda comprese tra circa $380\ \text{nm}$ e $750\ \text{nm}$, che il sistema occhio-cervello percepisce come colori diversi. Un oggetto ci appare colorato perché **assorbe** alcune lunghezze d'onda e **diffonde** le altre. Nelle bolle di sapone i colori nascono invece da un fenomeno tipico delle onde, l'**interferenza** tra la luce riflessa dalle due superfici della pellicola: lo vediamo in [[#Interferenza per doppia riflessione]]. Ai colori è dedicata l'ultima parte, [[#I colori]].
 
 > [!info] Collegamenti
 > Che la luce sia un'onda elettromagnetica lo mostrano le equazioni di Maxwell, in [[Elettromagnetismo e Maxwell]]. Che a volte si comporti anche come un insieme di particelle (i fotoni) lo vediamo in [[Crisi della fisica classica]]. Simulazioni: [[Interferenza tra onde]] e [[Polarizzazione della luce]].
@@ -1229,7 +1229,188 @@ il raggio di $A_2$ percorre $\lambda$ in meno di quello di $A_1$, quello di $A_3
 
 È la stessa formula della doppia fenditura: fissati $\lambda$ e $d$, le frange luminose del reticolo sono nelle stesse posizioni di quelle di Young. All'aumentare del numero di fenditure, però, la figura diventa più nitida: le frange luminose restano nelle stesse posizioni ma diventano **più strette e distinte**.
 
-Lunghezze d'onda diverse hanno i massimi ad angoli diversi: un reticolo **separa i colori** della luce, come un prisma, ma in modo più efficace. Anche la faccia incisa di un CD o di un DVD funziona da reticolo, in riflessione: per questo mostra colori diversi che cambiano con il punto da cui la guardiamo.
+Lunghezze d'onda diverse hanno i massimi ad angoli diversi: un reticolo **separa i colori** della luce, come un [[#La dispersione della luce|prisma]], ma in modo più efficace. Anche la faccia incisa di un CD o di un DVD funziona da reticolo, in riflessione: per questo mostra colori diversi che cambiano con il punto da cui la guardiamo.
+
+### I colori
+
+Onde sonore di frequenza diversa sono percepite dall'orecchio come suoni di [[#Le caratteristiche del suono|altezza]] diversa. Con la luce succede la stessa cosa:
+
+> [!tip]
+> onde luminose di **frequenza** diversa (e quindi di lunghezza d'onda diversa) sono percepite dall'occhio come luci di **colore** diverso.
+
+A decidere il colore è la frequenza, perché non cambia passando da un mezzo all'altro: una luce rossa resta rossa anche nell'acqua, dove la sua lunghezza d'onda è più corta. Quando associamo un colore a una lunghezza d'onda, intendiamo sempre quella **nel vuoto**.
+
+#### La dispersione della luce
+
+Facciamo passare un fascio di luce solare bianca attraverso un **prisma** di vetro, a sezione triangolare. Dal prisma esce un ventaglio di colori che sfumano l'uno nell'altro, dal rosso al violetto.
+
+![Un raggio di luce bianca entra in un prisma e si rifrange due volte, entrando e uscendo; dal prisma esce un ventaglio di colori in cui il rosso è il meno deviato e il violetto il più deviato](colori-prisma.svg)
+
+- A ogni colore corrisponde un'onda elettromagnetica con la sua frequenza: è una **componente monocromatica** della luce.
+- L'insieme delle componenti è lo **spettro** della luce.
+- I colori sfumano senza interruzioni: lo spettro è **continuo**. Dal rosso al violetto la frequenza aumenta e la lunghezza d'onda diminuisce.
+
+**Perché i colori si separano?** La luce si rifrange due volte, entrando nel vetro e uscendo. La [[#La rifrazione e la legge di Snell|legge di Snell]] dice che la deviazione dipende dall'indice di rifrazione $n$, e $n$ non è uguale per tutti i colori: cresce con la frequenza. Questi sono i valori per un tipo di vetro:
+
+| Colore | $n$ |
+| --- | --- |
+| Violetto | 1,522 |
+| Blu | 1,516 |
+| Giallo | 1,510 |
+| Rosso | 1,507 |
+
+Il violetto ha l'indice maggiore, quindi è deviato di più; il rosso ha l'indice minore, quindi è deviato di meno.
+
+> [!tip] Dispersione
+> La **dispersione** è la separazione delle componenti monocromatiche della luce causata dalla rifrazione. Avviene perché l'indice di rifrazione dei mezzi trasparenti **dipende dalla frequenza** della luce.
+
+> [!example] Esempio
+> Un raggio di luce bianca arriva dall'aria su questo vetro con un angolo di incidenza $\hat{\imath} = 60{,}0^\circ$. Da $\sin\hat{r} = \dfrac{\sin\hat{\imath}}{n}$:
+> $$
+> \text{rosso:}\quad \sin\hat{r} = \frac{0{,}866}{1{,}507} = 0{,}575 \;\longrightarrow\; \hat{r} = 35{,}1^\circ \qquad\qquad \text{violetto:}\quad \sin\hat{r} = \frac{0{,}866}{1{,}522} = 0{,}569 \;\longrightarrow\; \hat{r} = 34{,}7^\circ
+> $$
+> La differenza è di soli $0{,}4^\circ$, ma la seconda rifrazione la aumenta e, allontanandosi dal prisma, i colori si separano sempre di più. Nelle figure l'effetto è esagerato per renderlo visibile.
+
+**Ricomporre la luce bianca.** Se raccogliamo tutto lo spettro con una lente convergente e lo concentriamo in un punto, otteniamo di nuovo luce bianca.
+
+![La luce bianca attraversa un prisma e si separa nei colori; una lente li fa convergere in un punto dello schermo, che appare di nuovo bianco](colori-ricomposizione.svg)
+
+Se invece blocchiamo una parte dello spettro, quello che resta dà una luce **colorata**: senza il rosso la luce tende al blu, senza il blu e il violetto tende al rosso.
+
+![A sinistra un ostacolo blocca il rosso e sullo schermo arriva una luce che tende al blu; a destra è bloccato il blu-violetto e la luce tende al rosso](colori-blocco.svg)
+
+> [!tip]
+> La **luce bianca**, come quella del Sole, è una **miscela** di onde elettromagnetiche con frequenze diverse. Il bianco è la sensazione che proviamo quando l'occhio riceve insieme tutte le componenti.
+
+> [!info] La spettroscopia
+> Gli atomi di un gas assorbono solo alcune lunghezze d'onda ben precise, diverse per ogni elemento. Lo spettro della luce di una stella è quindi interrotto da **righe scure**, nelle posizioni delle componenti assorbite dai gas del suo strato superficiale. Le righe sono come un'impronta digitale: misurando la loro lunghezza d'onda con uno **spettrometro** si scopre di quali elementi è fatta la stella, senza andarci. Perché gli atomi assorbano solo certe lunghezze d'onda lo spiega la fisica moderna: [[Crisi della fisica classica]].
+
+#### Lo spettro visibile
+
+Le onde elettromagnetiche hanno frequenze che vanno da poche decine di hertz fino a circa $10^{28}\ \text{Hz}$. I nostri occhi ne vedono solo una parte piccolissima.
+
+> [!tip] Spettro visibile
+> È l'insieme delle onde elettromagnetiche che percepiamo come colori. Nel vuoto hanno lunghezza d'onda compresa tra circa $380\ \text{nm}$ (violetto) e $750\ \text{nm}$ (rosso).
+
+![Lo spettro visibile da 750 nm, rosso, a 380 nm, violetto, con i nomi dei colori; prima del rosso c'è l'infrarosso, dopo il violetto l'ultravioletto](colori-spettro.svg)
+
+Le frequenze corrispondenti si ricavano da $f = \dfrac{c}{\lambda}$:
+
+$$
+f_{\text{rosso}} = \frac{3{,}00 \times 10^8\ \text{m/s}}{750 \times 10^{-9}\ \text{m}} = 4{,}0 \times 10^{14}\ \text{Hz} \qquad\qquad f_{\text{violetto}} = \frac{3{,}00 \times 10^8\ \text{m/s}}{380 \times 10^{-9}\ \text{m}} = 7{,}9 \times 10^{14}\ \text{Hz}
+$$
+
+Fuori da questo intervallo la luce c'è, ma non la vediamo:
+
+- con $\lambda > 750\ \text{nm}$ ci sono gli **infrarossi**, le microonde e le onde radio;
+- con $\lambda < 380\ \text{nm}$ ci sono gli **ultravioletti**, i raggi X e i raggi gamma.
+
+> [!example] Esempio: le lampade al sodio
+> Le lampade al sodio emettono luce di frequenza $f = 5{,}09 \times 10^{14}\ \text{Hz}$. Qual è la sua lunghezza d'onda, e di che colore è?
+> $$
+> \lambda = \frac{c}{f} = \frac{3{,}00 \times 10^8\ \text{m/s}}{5{,}09 \times 10^{14}\ \text{Hz}} = 5{,}89 \times 10^{-7}\ \text{m} = 589\ \text{nm}
+> $$
+> Nello spettro, $589\ \text{nm}$ corrisponde a un **giallo che tende all'arancione**.
+
+> [!question] Prova tu
+> Metti in ordine di frequenza crescente la luce verde, quella arancione e quella violetta.
+>
+> **Risposta**: arancione, verde, violetta. È l'ordine inverso delle lunghezze d'onda.
+
+#### L'arcobaleno
+
+Per vedere un arcobaleno bisogna avere il **Sole alle spalle** e guardare verso una zona in cui piove. Ogni goccia d'acqua si comporta come un piccolo prisma:
+
+1. la luce solare si **rifrange** entrando nella goccia, e i colori cominciano a separarsi;
+2. si **riflette** sulla parete opposta;
+3. si **rifrange** di nuovo uscendo, e i colori si separano ancora di più.
+
+![Due gocce di pioggia colpite dalla luce solare: in ognuna la luce si rifrange, si riflette e si rifrange di nuovo; all'osservatore arriva il rosso dalla goccia più alta e il violetto da quella più bassa](colori-arcobaleno.svg)
+
+Da ogni goccia, quindi, i colori escono in direzioni diverse e all'occhio ne arriva **uno solo**. Il rosso, che è deviato di meno rispetto alla direzione dei raggi solari, ci arriva dalle gocce **più in alto**; il violetto da quelle **più in basso**. Per questo l'arcobaleno è rosso sul bordo esterno, in alto, e violetto su quello interno, in basso.
+
+A volte, intorno all'arcobaleno principale, se ne vede un secondo. Nasce dalla luce che si riflette **due volte** dentro le gocce: ha i **colori invertiti** ed è **più tenue**, perché a ogni riflessione una parte della luce si rifrange ed esce dalla goccia.
+
+#### I colori dei corpi illuminati
+
+I corpi che non si lasciano attraversare dalla luce si dicono **opachi**. Quasi tutti compiono un **assorbimento selettivo**: assorbono solo alcune lunghezze d'onda e diffondono le altre, che arrivano ai nostri occhi.
+
+> [!tip] Il colore di un corpo opaco
+> Il colore che vediamo è dato dalle componenti che il corpo **diffonde**. Se è illuminato da luce bianca, un corpo **bianco** le diffonde tutte e un corpo **nero** le assorbe tutte.
+
+Quali lunghezze d'onda vengono assorbite dipende dalla composizione chimica e dalla superficie del materiale. Il colore che vediamo, però, dipende anche dalla **luce che illumina il corpo**: un oggetto non può diffondere una componente che non riceve.
+
+> [!example] Esempio: un uovo al tegamino
+> - **Alla luce del Sole** l'albume è bianco, perché diffonde tutti i colori; il tuorlo è giallo-arancione, perché diffonde soprattutto le lunghezze d'onda maggiori e assorbe le altre.
+> - **Con una luce rossa** albume e tuorlo appaiono **tutti e due rossi**: il rosso è l'unica componente che ricevono, e la diffondono entrambi.
+
+> [!question] Prova tu: la clorofilla
+> La clorofilla è il pigmento che rende verdi le foglie. Assorbe la componente verde della luce o la diffonde? E perché una foglia illuminata da una luce rossa appare nera?
+>
+> **Risposta**: la **diffonde**, ed è per questo che la vediamo verde. La componente rossa invece viene assorbita: se la foglia riceve solo luce rossa, non ha nulla da diffondere e appare nera.
+
+#### Il colore del cielo
+
+L'aria è trasparente, cioè assorbe pochissima luce: il colore del cielo non può nascere da un assorbimento selettivo. Nasce dalla **diffusione selettiva**, o **diffusione di Rayleigh**. Quando la luce incontra particelle molto più piccole della sua lunghezza d'onda, come le molecole dell'aria, viene sparpagliata in tutte le direzioni, ma non tutta allo stesso modo: **più la lunghezza d'onda è corta, più la luce è diffusa**. Il violetto e l'azzurro sono diffusi molto, l'arancione e il rosso poco.
+
+- **Perché il cielo è azzurro.** Se guardiamo il cielo lontano dal Sole, vediamo la luce **diffusa** dall'aria, ricca di violetto e di azzurro. Il nostro occhio è più sensibile all'azzurro che al violetto, e quindi il cielo ci appare azzurro.
+- **Perché il tramonto è rosso.** Se guardiamo verso il Sole, vediamo la luce **trasmessa**, quella che ha attraversato l'aria senza essere diffusa. Al tramonto i raggi sono radenti al suolo e fanno nell'atmosfera un cammino molto più lungo che a mezzogiorno. Lungo la strada perdono il violetto e l'azzurro, e a noi arrivano soprattutto l'arancione e il rosso.
+
+![A mezzogiorno la luce del Sole attraversa un tratto breve di atmosfera; al tramonto arriva radente, fa un cammino molto più lungo e all'osservatore arrivano soprattutto arancione e rosso](colori-cielo.svg)
+
+#### La visione tricromatica e la sintesi additiva
+
+Nella retina ci sono tre tipi di cellule sensibili ai colori, i **coni**:
+
+| Tipo di cono | Colore che ci fa vedere |
+| --- | --- |
+| sensibile alle frequenze più basse | rosso |
+| sensibile alle frequenze intermedie | verde |
+| sensibile alle frequenze più alte | blu |
+
+Se i tre tipi di coni sono stimolati insieme vediamo il **bianco**. Tutti gli altri colori nascono da combinazioni diverse dei tre stimoli: luce rossa e luce verde della stessa intensità, per esempio, ci fanno vedere il **giallo**. Se una delle due è più intensa, vediamo un giallo che tende verso quel colore.
+
+> [!tip] Sintesi additiva
+> Rosso, verde e blu sono i **colori primari** della luce: sommando luci rosse, verdi e blu di intensità diversa si ottengono gli altri colori.
+
+![Tre luci, rossa, verde e blu, che si sovrappongono su uno sfondo buio: rosso più verde dà giallo, rosso più blu dà magenta, verde più blu dà ciano, tutte e tre insieme danno bianco](colori-additiva.svg)
+
+Funzionano così gli schermi di televisori, computer e smartphone: ogni **pixel** è formato da minuscole sorgenti che emettono solo rosso, solo verde o solo blu. È il metodo **RGB** (*red*, *green*, *blue*). Di solito ogni colore ha $256$ livelli di intensità, quindi i colori possibili sono
+
+$$
+256 \cdot 256 \cdot 256 = 256^3 \approx 16{,}8 \text{ milioni}
+$$
+
+#### I pigmenti e la sintesi sottrattiva
+
+Mescolando una vernice rossa e una verde non si ottiene il giallo, e aggiungendo il blu non si ottiene certo il bianco. I pigmenti, infatti, **non sono sorgenti di luce**: sono sostanze che **assorbono** alcune componenti della luce che ricevono. Mescolandoli non si aggiunge luce, se ne **toglie**.
+
+Un pigmento magenta illuminato da luce bianca, per esempio, assorbe il verde e diffonde il resto. Agli occhi arrivano il rosso e il blu, che insieme ci fanno vedere il magenta.
+
+![La luce bianca, cioè rosso più verde più blu, colpisce un pigmento magenta: il verde è assorbito, il rosso e il blu tornano indietro e insieme danno il magenta](colori-pigmento.svg)
+
+> [!tip] Sintesi sottrattiva
+> I colori fondamentali dei pigmenti sono **ciano**, **magenta** e **giallo**: ognuno assorbe uno dei tre colori primari della luce, il suo **complementare**.
+
+| Pigmento | Assorbe | Diffonde |
+| --- | --- | --- |
+| **Ciano** | rosso | verde + blu |
+| **Magenta** | verde | rosso + blu |
+| **Giallo** | blu | rosso + verde |
+
+![Tre pigmenti, magenta, ciano e giallo, che si sovrappongono su un foglio bianco: magenta più ciano dà blu, magenta più giallo dà rosso, ciano più giallo dà verde, tutti e tre insieme danno nero](colori-sottrattiva.svg)
+
+Con la tabella si prevede ogni mescolanza: ciano e giallo insieme assorbono il rosso e il blu, quindi resta solo il **verde**. Tutti e tre insieme assorbono tutto e danno il **nero**.
+
+Le stampanti usano questo metodo, che si chiama **CMYK** (*cyan*, *magenta*, *yellow*, *key* o *black*): sovrappongono strati di inchiostro ciano, magenta e giallo. Il nero si potrebbe ottenere dai tre insieme, ma per comodità si usa un quarto inchiostro.
+
+> [!warning] Attenzione a non confondere
+> | | Sintesi additiva | Sintesi sottrattiva |
+> | --- | --- | --- |
+> | Si mescolano | **luci** | **pigmenti** |
+> | Colori di partenza | rosso, verde, blu (RGB) | ciano, magenta, giallo (CMY) |
+> | Tutti e tre insieme | bianco | nero |
+> | Dove si usa | schermi | stampa, pittura |
 
 ### In sintesi
 
@@ -1245,3 +1426,4 @@ Lunghezze d'onda diverse hanno i massimi ad angoli diversi: un reticolo **separa
 | Pellicola sottile in aria | costruttiva $\dfrac{2nh}{\lambda_0} = k + \dfrac{1}{2}$, $\quad$ distruttiva $\dfrac{2nh}{\lambda_0} = m$ |
 | Diffrazione: frange scure | $\sin\beta_m = m\,\dfrac{\lambda}{w}$, $\quad \Delta\beta \approx \dfrac{2\lambda}{w}$ |
 | Reticolo: frange luminose | $\sin\alpha_k = k\,\dfrac{\lambda}{d}$ |
+| Spettro visibile (nel vuoto) | $380\ \text{nm} \le \lambda \le 750\ \text{nm}$, $\quad f = \dfrac{c}{\lambda}$ |
