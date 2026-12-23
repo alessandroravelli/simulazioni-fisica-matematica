@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcolatrice di aritmetica modulare</title>
+<link rel="stylesheet" href="../../../assets/css/style.css">
+<script src="../../../assets/js/incorporato.js"></script>
+<style>
+  main { max-width: 42rem; }
+  .numeri { display: grid; grid-template-columns: 1.6fr 1fr; gap: 0.9rem; }
+  .numeri .campo { min-width: 0; }
+  .numeri input {
+    width: 100%; font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 1.15rem;
+    border-width: 2px;
+  }
+  .numeri input.attivo { border-color: var(--accent); }
+  .numeri input:focus { outline: none; }
+  .numeri input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .scrivendo { margin: 1.1rem 0 0.5rem; font-size: 0.85rem; color: var(--fg-muted); }
+  .scrivendo b { color: var(--accent); font-size: 1rem; }
+  .tastierino { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .potenze { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; margin-top: 0.5rem; }
+  .tasto {
+    font: inherit; font-family: ui-monospace, Menlo, monospace; font-weight: 700; font-size: 1.35rem;
+    color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 0.6rem;
+    padding: 0.7rem 0; cursor: pointer; user-select: none; touch-action: manipulation;
+  }
+  .tasto:hover { border-color: var(--accent); }
+  .tasto:active { background: var(--accent); color: var(--accent-fg); }
+  .tasto.funzione { color: var(--fg-muted); }
+  .potenze .tasto { font-size: 0.9rem; padding: 0.6rem 0; }
+  .casuali { margin-top: 0.9rem; background: transparent; color: var(--fg); border: 1px solid var(--border); }
+
+  .problema, .svolgimento, .esito {
+    font-family: ui-monospace, Menlo, monospace; font-weight: 700; overflow-wrap: anywhere;
+  }
+  .problema { font-size: 1.15rem; margin: 0 0 1.25rem; }
+  .passo + .passo { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+  .passo.bloccato { opacity: 0.45; }
+  .passo h2 { font-size: 1rem; margin: 0 0 0.75rem; }
+  .svolgimento {
+    margin-top: 0.8rem; padding: 0.8rem 1rem; border-radius: 0.5rem;
+    background: var(--bg); border: 1px solid var(--border); font-size: 1.05rem;
+  }
+  .svolgimento b { color: var(--accent); }
+  .svolgimento small { display: block; margin-top: 0.4rem; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 400; color: var(--fg-muted); }
+  .esito { margin-top: 1.25rem; padding: 1rem; border-radius: 0.6rem; background: var(--accent); color: var(--accent-fg); font-size: 1.25rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <a class="torna" href="../../../simulazioni/">&larr; Torna all'elenco</a>
+  <h1>Calcolatrice di aritmetica modulare</h1>
+</header>
+<main>
+
+  <section class="riquadro">
+    <p>
+      Calcola <strong>a mod n</strong>, cioè il resto della divisione di a
+      per n, in due passi: prima il quoziente, poi il resto.
+    </p>
+    <div class="numeri">
+      <div class="campo">
+        <label for="input-a">a (il numero)</label>
+        <input id="input-a" type="text" inputmode="numeric" autocomplete="off" value="173">
+      </div>
+      <div class="campo">
+        <label for="input-n">n (il modulo)</label>
+        <input id="input-n" type="text" inputmode="numeric" autocomplete="off" value="23">
+      </div>
+    </div>
+    <p id="errore" class="errore" role="alert"></p>
+
+    <p class="scrivendo">Stai scrivendo <b id="campo-attivo">a</b>: usa i tasti qui sotto o la tastiera.</p>
+    <div class="tastierino">
+      <button type="button" class="tasto" data-cifra="7">7</button>
+      <button type="button" class="tasto" data-cifra="8">8</button>
+      <button type="button" class="tasto" data-cifra="9">9</button>
+      <button type="button" class="tasto" data-cifra="4">4</button>
+      <button type="button" class="tasto" data-cifra="5">5</button>
+      <button type="button" class="tasto" data-cifra="6">6</button>
+      <button type="button" class="tasto" data-cifra="1">1</button>
+      <button type="button" class="tasto" data-cifra="2">2</button>
+      <button type="button" class="tasto" data-cifra="3">3</button>
+      <button type="button" class="tasto funzione" data-azione="svuota" aria-label="Cancella tutto">C</button>
+      <button type="button" class="tasto" data-cifra="0">0</button>
+      <button type="button" class="tasto funzione" data-azione="indietro" aria-label="Cancella l'ultima cifra">&larr;</button>
+    </div>
+    <div class="potenze">
+      <button type="button" class="tasto" data-azione="segno" aria-label="Cambia segno">&plusmn;</button>
+      <button type="button" class="tasto" data-zeri="1">&times;10</button>
+      <button type="button" class="tasto" data-zeri="2">&times;10&sup2;</button>
+      <button type="button" class="tasto" data-zeri="3">&times;10&sup3;</button>
+      <button type="button" class="tasto" data-zeri="6">&times;10&#8310;</button>
+      <button type="button" class="tasto" data-zeri="9">&times;10&#8313;</button>
+    </div>
+    <button id="bottone-casuali" class="bottone casuali" type="button">Numeri casuali</button>
+  </section>
+
+  <section class="riquadro">
+    <p id="problema" class="problema"></p>
+    <div id="passo-quoziente" class="passo">
+      <h2>1. Quoziente: quante volte n sta in a?</h2>
+      <button id="bottone-quoziente" class="bottone" type="button">Calcola il quoziente</button>
+      <div id="svolgimento-quoziente" class="svolgimento" aria-live="polite" hidden></div>
+    </div>
+    <div id="passo-resto" class="passo">
+      <h2>2. Resto: a &minus; q &times; n</h2>
+      <button id="bottone-resto" class="bottone" type="button">Calcola il resto</button>
+      <div id="svolgimento-resto" class="svolgimento" aria-live="polite" hidden></div>
+    </div>
+    <div id="esito" class="esito" aria-live="polite" hidden></div>
+  </section>
+
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
