@@ -10,7 +10,7 @@ title: 4SCI
 
 ## Fisica
 
-- [[Onde suono e luce]] *(in corso)*
+- [[Onde suono e luce]]
 
 ## Simulazioni utili
 
